@@ -806,7 +806,7 @@
         : `<span>${ch}</span>`)).join('');
       $('[data-visitors-sr]', pill).textContent = `Say hi to ${n.toLocaleString('en-US')} peeps`;
       pill.classList.add('has-count');
-      const roll = () => $$('.odo-strip', odo).forEach((s) => (s.style.transform = `translateY(${-14 * +s.dataset.d}px)`));
+      const roll = () => $$('.odo-strip', odo).forEach((s) => (s.style.transform = `translateY(${-10 * +s.dataset.d}%)`));
       if (reduceMotion.matches) roll();
       else onVisible(pill, (v) => v && requestAnimationFrame(roll));
     }).catch(() => {});

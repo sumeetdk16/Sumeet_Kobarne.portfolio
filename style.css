@@ -1141,7 +1141,7 @@ a.link-card:hover { background: color-mix(in oklab, var(--secondary) 100%, trans
 .mx-footer .visitor-glass .faces svg:first-child { margin-left: 0; }
 .mx-footer .visitor-glass .odometer { font-size: 22px; margin: 0; }
 .mx-footer .visitor-glass .odo-digit, .mx-footer .visitor-glass .odometer { height: 24px; line-height: 24px; }
-.mx-footer .visitor-glass .odo-strip span { height: 14px; }
+.mx-footer .visitor-glass .odo-strip span { height: 24px; line-height: 24px; }
 .mx-footer .visitor-glass .visitor-inner > span:last-child { font-size: 19px; color: var(--muted); }
 .mx-footer .visitor-glass:not(.has-count) .odometer, .mx-footer .visitor-glass:not(.has-count) .visitor-inner > span:last-child { display: none; }
 .mx-footer .visitor-glass.has-count .v-say { display: none; }
