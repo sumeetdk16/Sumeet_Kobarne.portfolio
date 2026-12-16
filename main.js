@@ -98,6 +98,33 @@
     },
   ];
 
+  // cover: shot = screenshot in /images/projects, art = line illustration key; status: live | building | delivered
+  const META = {
+    'CrackAlgo': { status: 'live', sub: 'DSA Sheet Tracker & Coding Profile Dashboard', shot: 'crackalgo', home: true },
+    'Slipstream': { status: 'live', sub: 'Carry AI chats across ChatGPT, Claude & Gemini', shot: 'slipstream', home: true },
+    'Monetra': { status: 'live', sub: 'Food & Shopping Spends in One Dashboard', shot: 'monetra', home: true },
+    'Criminal Network Analysis': { status: 'building', sub: 'Smart India Hackathon 2026 · PS 26189', art: 'graph', home: true },
+    'Ollama AI Agent': { status: 'building', sub: 'Local-first Python AI Assistant', art: 'terminal' },
+    'PK Solar Power': { status: 'delivered', sub: 'Rooftop Solar Installer · Client Website', art: 'solar' },
+    'FrameVerse': { status: 'delivered', sub: 'E-commerce & Product Platform', art: 'frames' },
+    'Whitfield Dental': { status: 'live', sub: 'Dental Clinic Website', shot: 'whitfield' },
+    'Diamond D Pools': { status: 'live', sub: 'Pool Service Business Website', shot: 'diamondd' },
+    'DSA Practice': { status: 'building', sub: 'Daily DSA Solutions in C++', art: 'code' },
+  };
+  const STACK_ICON = {
+    'Next.js': ['nextdotjs', '000000', 1], 'React': ['react', '61DAFB'], 'Vercel': ['vercel', '000000', 1], 'JavaScript': ['javascript', 'F7DF1E'],
+    'Chrome Extension': ['googlechrome', '4285F4'], 'Chrome MV3': ['googlechrome', '4285F4'], 'Python': ['python', '3776AB'], 'Ollama': ['ollama', '000000', 1],
+    'Node.js': ['nodedotjs', '5FA04E'], 'HTML': ['html5', 'E34F26'], 'CSS': ['css', '663399'], 'C++': ['cplusplus', '00599C'],
+    'REST APIs': 'api', 'Groq API': 'spark', 'LLM': 'spark', 'AI': 'spark', 'Storage API': 'db', 'Graph Analytics': 'api', 'UI/UX': 'code', 'Deployment': ['vercel', '000000', 1], 'DSA': 'code',
+  };
+  const ART = {
+    graph: '<svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M30 28 60 18l32 14-8 34-34 10-22-24zM60 18l-10 58M30 28l54 38M92 32 28 52" stroke-opacity=".55"/><g fill="var(--bg)"><circle cx="30" cy="28" r="7"/><circle cx="60" cy="18" r="5"/><circle cx="92" cy="32" r="9"/><circle cx="84" cy="66" r="6"/><circle cx="50" cy="76" r="5"/><circle cx="28" cy="52" r="6"/></g><circle cx="92" cy="32" r="3.5" fill="#ef4444" stroke="none"/><path d="M8 84h104" stroke-dasharray="2 4" stroke-opacity=".4"/></svg>',
+    terminal: '<svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="10" width="100" height="70" rx="8" fill="var(--bg)"/><path d="M10 24h100"/><circle cx="20" cy="17" r="2"/><circle cx="28" cy="17" r="2"/><circle cx="36" cy="17" r="2"/><path d="m22 38 8 6-8 6M36 50h18"/><path d="M22 62h44M22 70h28" stroke-opacity=".45"/><path d="M84 40c8-6 16 0 12 8s4 14 10 10" stroke-opacity=".6"/></svg>',
+    solar: '<svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="92" cy="20" r="8"/><path d="M92 4v5M92 31v5M76 20h5M103 20h5M81 9l3 3M100 28l3 3M103 9l-3 3" stroke-opacity=".6"/><path d="m14 70 18-34h58L72 70z" fill="var(--bg)"/><path d="M26 47h56M20 58h56M46 36l-8 34M66 36l-8 34" stroke-opacity=".6"/><path d="M48 70v12M36 82h24"/></svg>',
+    frames: '<svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="18" width="40" height="52" rx="3" fill="var(--bg)" transform="rotate(-6 36 44)"/><rect x="64" y="14" width="42" height="56" rx="3" fill="var(--bg)" transform="rotate(5 85 42)"/><rect x="40" y="28" width="40" height="52" rx="3" fill="var(--bg)"/><path d="m46 70 10-14 8 9 6-6 6 11" stroke-opacity=".6"/><circle cx="68" cy="40" r="4"/><path d="M84 82h18M93 76v12" stroke="#ef4444"/></svg>',
+    code: '<svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="m40 28-18 17 18 17M80 28l18 17-18 17M66 20 54 70"/><path d="M14 82h92" stroke-dasharray="2 4" stroke-opacity=".4"/><text x="60" y="14" text-anchor="middle" font-size="8" fill="currentColor" stroke="none" font-family="monospace">O(n log n)</text></svg>',
+  };
+
   const ICONS = {
     api: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>',
     db: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
@@ -152,8 +179,10 @@
       } catch (e) { /* no audio */ }
     };
     ['pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, unlock, { once: true, passive: true }));
+    let enabled = true;
+    try { enabled = localStorage.getItem('sound') !== 'off'; } catch (e) {}
     const blip = (freq = 660, vol = 0.05, dur = 0.07, type = 'sine') => {
-      if (!unlocked || !ctx || reduceMotion.matches) return;
+      if (!enabled || !unlocked || !ctx || reduceMotion.matches) return;
       const t = ctx.currentTime;
       const o = ctx.createOscillator();
       const g = ctx.createGain();
@@ -167,7 +196,8 @@
       o.start(t);
       o.stop(t + dur + 0.02);
     };
-    return { blip, hover: () => blip(880, 0.022, 0.05), click: () => blip(520, 0.045, 0.08, 'triangle') };
+    const setEnabled = (on) => { enabled = on; try { localStorage.setItem('sound', on ? 'on' : 'off'); } catch (e) {} };
+    return { blip, hover: () => blip(880, 0.022, 0.05), click: () => blip(520, 0.045, 0.08, 'triangle'), get enabled() { return enabled; }, setEnabled };
   })();
 
   /* ───────────────────────── Pixel "S" logo ───────────────────────── */
@@ -276,85 +306,71 @@
 
   /* ───────────────────────── Projects ───────────────────────── */
 
-  const FOLDER = `<svg class="folder" viewBox="0 0 40 34" aria-hidden="true">
-    <path d="M3 8.5a2 2 0 0 1 2-2h9l3 3h17a2 2 0 0 1 2 2V28a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#e8dcc4" stroke="#3f3a33" stroke-width="1.4" stroke-linejoin="round"/>
-    <g class="papers"><rect x="9" y="6" width="20" height="14" rx="1" fill="#fff" stroke="#3f3a33" stroke-width="1.2" transform="rotate(-6 19 13)"/><rect x="12" y="8" width="18" height="13" rx="1" fill="#fdf6e3" stroke="#3f3a33" stroke-width="1.2" transform="rotate(4 21 14)"/><path d="M15 12h9M15 15h6" stroke="#ef4444" stroke-width="1.2" stroke-linecap="round" transform="rotate(4 21 14)"/></g>
-    <path class="lid" d="M2.5 14.5a2 2 0 0 1 2-2h31a2 2 0 0 1 2 2.3l-1.8 12.6a2 2 0 0 1-2 1.6H5.6a2 2 0 0 1-2-1.7z" fill="#f4ead6" stroke="#3f3a33" stroke-width="1.4" stroke-linejoin="round"/>
-    <path d="M7 18.5h12" stroke="#3f3a33" stroke-opacity=".35" stroke-width="1.2" stroke-linecap="round"/>
-  </svg>`;
+  const ALL_PROJECTS = () => PROJECTS.flatMap((g) => g.items).concat(EXTRA_PROJECTS).map((p) => ({ ...p, ...(META[p.name] || {}) }));
+  const STATUS_LABEL = { live: 'Live', building: 'Building', delivered: 'Delivered' };
 
-  function renderProjects() {
-    const host = $('[data-projects]');
-    if (!host) return;
-    host.innerHTML = PROJECTS.map((g, gi) => `
-      <div data-reveal data-y="14" data-delay="${gi * 0.05}">
-        <button type="button" class="year-btn" aria-expanded="true">
-          ${FOLDER}
-          <span class="year-tag">${esc(g.year)}</span>
-        </button>
-        <ul class="year-list">
-          ${g.items.map((p) => {
-            const badge = p.badge ? `<span class="proj-badge">${esc(p.badge)}</span>` : '';
-            const inner = `<span class="proj-text"><span>${esc(p.name)}</span>${badge}<span class="proj-desc">${esc(p.desc)}</span></span>`;
-            return p.url
-              ? `<li><a class="proj-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${inner}<span class="proj-arrow" aria-hidden="true">${ARROW}</span></a></li>`
-              : `<li><a class="proj-link" href="#experience" data-open-exp>${inner}<span class="proj-arrow" aria-hidden="true">${ARROW}</span></a></li>`;
-          }).join('')}
-        </ul>
-      </div>`).join('');
-
-    $$('.year-btn', host).forEach((btn) => {
-      const list = btn.nextElementSibling;
-      btn.addEventListener('click', () => {
-        Sound.click();
-        const open = btn.getAttribute('aria-expanded') === 'true';
-        btn.setAttribute('aria-expanded', String(!open));
-        const h = list.scrollHeight;
-        if (open) {
-          list.style.height = h + 'px';
-          requestAnimationFrame(() => requestAnimationFrame(() => { list.style.height = '0px'; list.style.opacity = '0'; }));
-        } else {
-          list.style.height = h + 'px';
-          list.style.opacity = '1';
-          list.addEventListener('transitionend', function te(ev) {
-            if (ev.propertyName !== 'height') return;
-            list.style.height = 'auto';
-            list.removeEventListener('transitionend', te);
-          });
-        }
-      });
+  function stackAvatars(tags) {
+    const seen = new Set();
+    const icons = [];
+    tags.forEach((t) => {
+      const ic = STACK_ICON[t];
+      if (!ic) return;
+      const key = Array.isArray(ic) ? ic[0] : ic;
+      if (seen.has(key)) return;
+      seen.add(key);
+      const html = Array.isArray(ic)
+        ? `<img ${ic[2] ? 'class="mono-ico"' : ''} src="https://cdn.simpleicons.org/${ic[0]}/${ic[1]}" alt="" width="18" height="18" loading="lazy" />`
+        : ICONS[ic];
+      icons.push(`<span data-tip="${esc(t)}">${html}</span>`);
     });
-
-    $$('[data-open-exp]', host).forEach((a) => a.addEventListener('click', () => {
-      const first = $('.acc-item');
-      if (first && !first.classList.contains('open')) $('.acc-head', first).click();
-    }));
+    const shown = icons.slice(0, 3).join('');
+    const more = icons.length > 3 ? `<span class="more">+${icons.length - 3} more</span>` : '';
+    return `<div class="stack-ava">${shown}${more}</div>`;
   }
 
-  function renderProjectCards() {
-    const host = $('[data-project-cards]');
-    if (!host) return;
-    const groups = PROJECTS.map((g, i) => (i === 0 ? { ...g, items: g.items.concat(EXTRA_PROJECTS) } : g));
-    host.innerHTML = groups.map((g) => `
-      <div class="section-heading row" data-reveal data-y="12">
-        <span class="year-btn" style="margin:0">${FOLDER}<span class="year-tag">${esc(g.year)}</span></span>
+  function projectCard(p, i) {
+    const tag = p.url ? `a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"` : 'div';
+    const close = p.url ? 'a' : 'div';
+    const cover = p.shot
+      ? `<span class="p-shot"><img src="images/projects/${p.shot}.jpg" alt="" loading="lazy" width="960" height="600" /></span>`
+      : `<span class="p-art">${ART[p.art] || ART.code}</span>`;
+    return `<${tag} class="p-card" data-reveal data-y="18" data-delay="${((i % 2) * 0.06).toFixed(2)}">
+      <div class="p-cover">
+        <div class="p-cover-head"><strong>${esc(p.name)}</strong><span>${esc(p.sub || '')}</span></div>
+        ${cover}
+        <span class="p-tag">@sumeetdk16</span>
       </div>
-      <div class="proj-cards">
-        ${g.items.map((p, i) => {
-          const tag = p.url ? `a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"` : 'div';
-          return `
-          <${tag} class="proj-card" data-reveal data-y="18" data-delay="${(i % 2) * 0.06}">
-            <span class="blueprint"></span>
-            <div class="proj-card-top">
-              <h3>${esc(p.name)}${p.badge ? ` <span class="proj-badge">${esc(p.badge)}</span>` : ''}</h3>
-              ${p.url ? `<span class="proj-arrow">${ARROW}</span>` : ''}
-            </div>
-            <p>${esc(p.long)}</p>
-            <ul>${p.points.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-            <div class="tags">${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
-          </${p.url ? 'a' : 'div'}>`;
-        }).join('')}
-      </div>`).join('');
+      <div class="p-title-row"><h3>${esc(p.name)}</h3>${p.url ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>` : ''}</div>
+      <p class="p-desc">${esc(p.long)}</p>
+      <div class="p-foot">${stackAvatars(p.tags)}<span class="p-status ${p.status}">${STATUS_LABEL[p.status] || ''}</span></div>
+    </${close}>`;
+  }
+
+  function renderProjects() {
+    $$('[data-projects], [data-project-cards]').forEach((host) => {
+      const all = ALL_PROJECTS();
+      const list = host.hasAttribute('data-project-cards') ? all : all.filter((p) => p.home);
+      host.innerHTML = list.map(projectCard).join('');
+      revealAll(host);
+      bindTips(host);
+    });
+    // grid / list toggle (remembered)
+    const host = $('[data-projects], [data-project-cards]');
+    const btns = $$('[data-view]');
+    if (!host || !btns.length) return;
+    const apply = (v, animate) => {
+      host.dataset.layout = v;
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+      if (animate && !reduceMotion.matches) host.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' });
+    };
+    let saved = 'grid';
+    try { saved = localStorage.getItem('proj-view') || 'grid'; } catch (e) {}
+    apply(saved, false);
+    btns.forEach((b) => b.addEventListener('click', () => {
+      Sound.click();
+      apply(b.dataset.view, true);
+      try { localStorage.setItem('proj-view', b.dataset.view); } catch (e) {}
+    }));
   }
 
   /* ───────────────────────── Tech stack ───────────────────────── */
@@ -415,20 +431,6 @@
     });
     document.addEventListener('click', (e) => { if (!sel.contains(e.target)) close(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-  }
-
-  /* ───────────────────────── Accordion ───────────────────────── */
-
-  function initAccordion() {
-    $$('.acc-item').forEach((item) => {
-      const head = $('.acc-head', item);
-      head.addEventListener('click', () => {
-        Sound.click();
-        const open = !item.classList.contains('open');
-        item.classList.toggle('open', open);
-        head.setAttribute('aria-expanded', String(open));
-      });
-    });
   }
 
   /* ───────────────────────── Toast + copy ───────────────────────── */
@@ -505,61 +507,72 @@
     getJSON('/api/github-activity').catch(() => getJSON(`https://github-contributions-api.jogruber.de/v4/${GH_USER}?y=last`))
   ));
 
-  const ghCommits = () => cached('gh-commits-v1', 36e5, () => {
-    const y = new Date().getFullYear();
-    return getJSON(`https://api.github.com/search/commits?q=author:${GH_USER}+committer-date:>=${y}-01-01&per_page=1`).then((d) => d.total_count);
-  });
+  /* ───────────────────────── GitHub activity stats ───────────────────────── */
 
-  /* ───────────────────────── GitHub at a glance ───────────────────────── */
+  function setNum(el, v) {
+    if (!el) return;
+    if (v == null || !isFinite(v)) { el.textContent = '—'; return; }
+    el.dataset.count = v;
+    el.textContent = '0';
+    countIO.observe(el);
+  }
 
   function initGitHubStats() {
     const host = $('[data-gh-stats]');
     if (!host) return;
-    const I = {
-      commit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M3 12h6M15 12h6"/></svg>',
-      pulse: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
-      book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m8 11 2 2 4-4"/></svg>',
-      cal: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>',
-      flame: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
-    };
-    const cards = [
-      { k: 'commits', label: 'Commits this year', icon: I.commit, plus: true, fallback: 524 },
-      { k: 'contrib', label: 'Contributions this year', icon: I.pulse, plus: true },
-      { k: 'repos', label: 'Public repos', icon: I.book, plus: true, fallback: 16 },
-      { k: 'active', label: 'Active days', icon: I.cal },
-      { k: 'streak', label: 'Longest streak (days)', icon: I.flame },
-    ];
-    host.innerHTML = cards.map((c, i) => `
-      <div class="stats-cell" data-reveal data-y="20" data-blur="4" data-delay="${(i * 0.06).toFixed(2)}">
-        <a class="stat" href="https://github.com/${GH_USER}" target="_blank" rel="noopener">
-          ${c.icon}
-          <div class="stat-num" data-stat="${c.k}" aria-live="polite"><span class="stat-skel"></span></div>
-          <p>${c.label}</p>
-        </a>
-      </div>`).join('');
-    revealAll(host);
-    const set = (k, v, plus) => {
-      const el = $(`[data-stat="${k}"]`, host);
-      if (!el) return;
-      if (v == null || !isFinite(v)) { el.textContent = '—'; return; }
-      el.innerHTML = `<span data-count="${v}">0</span>${plus ? '+' : ''}`;
-      countIO.observe(el.firstChild);
-    };
     const io = new IntersectionObserver((e) => {
       if (!e[0].isIntersecting) return;
       io.disconnect();
-      ghCommits().then((n) => set('commits', n, true)).catch(() => set('commits', 524, true));
-      ghProfile().then((p) => set('repos', p.repos, true)).catch(() => set('repos', 16, true));
       ghActivity().then((d) => {
-        const days = (d && d.contributions) || [];
-        const y = String(new Date().getFullYear());
-        set('contrib', days.filter((x) => x.date.startsWith(y)).reduce((a, x) => a + x.count, 0), true);
-        set('active', days.filter((x) => x.count > 0).length, false);
+        const days = ((d && d.contributions) || []).filter((x) => x.date <= new Date().toISOString().slice(0, 10));
         let best = 0, cur = 0;
         days.forEach((x) => { cur = x.count > 0 ? cur + 1 : 0; best = Math.max(best, cur); });
-        set('streak', best, false);
-      }).catch(() => ['contrib', 'active', 'streak'].forEach((k) => set(k, null)));
+        setNum($('[data-stat="streak"]', host), best);
+        setNum($('[data-stat="active"]', host), days.filter((x) => x.count > 0).length);
+        setNum($('[data-stat="busiest"]', host), days.reduce((m, x) => Math.max(m, x.count), 0));
+        setNum($('[data-stat="total"]', host), days.reduce((a, x) => a + x.count, 0));
+      }).catch(() => $$('[data-stat]', host).forEach((el) => setNum(el, null)));
     }, { rootMargin: '300px 0px' });
+    io.observe(host);
+
+    // "Last pushed to <repo> · 3h ago" from the public events feed
+    const last = $('[data-gh-last]');
+    if (last) {
+      cached('gh-events-v1', 6e5, () => getJSON(`https://api.github.com/users/${GH_USER}/events/public?per_page=30`).then((ev) => {
+        const push = ev.find((x) => x.type === 'PushEvent') || ev[0];
+        return push ? { repo: push.repo.name.split('/')[1], at: push.created_at } : null;
+      })).then((p) => {
+        if (!p) return;
+        const mins = Math.max(1, Math.round((Date.now() - new Date(p.at)) / 6e4));
+        const ago = mins < 60 ? `${mins}m` : mins < 1440 ? `${Math.round(mins / 60)}h` : `${Math.round(mins / 1440)}d`;
+        last.innerHTML = `Last push to <b>${esc(p.repo)}</b><br>${ago} ago`;
+        last.hidden = false;
+      }).catch(() => {});
+    }
+  }
+
+  /* ───────────────────────── Competitive-programming stats (live) ───────────────────────── */
+
+  function initCPStats() {
+    const host = $('#problem-solving');
+    if (!host) return;
+    const set = (k, v) => $$(`[data-cp="${k}"]`, host).forEach((el) => { if (v != null) el.textContent = Number.isFinite(+v) ? (+v).toLocaleString('en-IN') : v; });
+    const io = new IntersectionObserver((e) => {
+      if (!e[0].isIntersecting) return;
+      io.disconnect();
+      cached('cp-stats-v1', 36e5, () => getJSON('/api/cp-stats')).then(({ leetcode: lc, codechef: cc }) => {
+        if (lc) {
+          ['solved', 'easy', 'medium', 'hard', 'activeDays', 'maxStreak'].forEach((k) => set('lc.' + k, lc[k]));
+          ['easy', 'medium', 'hard'].forEach((k) => { const b = $(`[data-cp-bar="${k}"]`, host); if (b && lc[k] != null) b.style.flex = lc[k]; });
+        }
+        if (cc) {
+          ['rating', 'contests', 'solved'].forEach((k) => set('cc.' + k, cc[k]));
+          if (cc.stars) set('cc.stars-str', cc.stars + '★');
+        }
+        const note = $('[data-cp-note]', host);
+        if (note) note.textContent = 'Live · LeetCode & CodeChef';
+      }).catch(() => { /* keep the built-in numbers */ });
+    }, { rootMargin: '400px 0px' });
     io.observe(host);
   }
 
@@ -745,69 +758,6 @@
       el.addEventListener('mouseenter', () => showTip(el, el.dataset.tip, el.dataset.tipSide));
       el.addEventListener('mouseleave', hideTip);
     });
-  }
-
-  /* ───────────────────────── Section rail ───────────────────────── */
-
-  function initRail() {
-    const rail = $('[data-rail]');
-    if (!rail) return;
-    const items = [
-      ['home', 'home'], ['about', 'about'], ['contact', 'contact'], ['projects', 'projects'], ['tech-stack', 'tech stack'],
-      ['experience', 'experience'], ['problem-solving', 'problem solving'], ['github-stats', 'github stats'],
-      ['github-activity', 'activity'], ['quote', 'quote'], ['footer', 'footer'],
-    ].filter(([id]) => document.getElementById(id));
-    const SCALES = [1, 44 / 56, 36 / 56, 0.5];
-    rail.innerHTML = items.map(([id, label]) => `<button type="button" class="rail-mark" data-id="${id}" aria-label="${label}" data-tip="${label}" data-tip-side="1"><span></span></button>`).join('');
-    const marks = $$('.rail-mark', rail);
-    let active = items[0][0];
-    const paint = () => {
-      const ai = items.findIndex(([id]) => id === active);
-      marks.forEach((m, i) => {
-        m.style.setProperty('--s', SCALES[Math.min(Math.abs(ai - i), SCALES.length - 1)]);
-        if (i === ai) m.setAttribute('aria-current', 'location'); else m.removeAttribute('aria-current');
-      });
-    };
-    paint();
-    marks.forEach((m) => m.addEventListener('click', () => {
-      Sound.click();
-      active = m.dataset.id;
-      paint();
-      document.getElementById(active).scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
-    }));
-    const tops = new Map();
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => (e.isIntersecting ? tops.set(e.target.id, e.boundingClientRect.top) : tops.delete(e.target.id)));
-      const target = innerHeight * 0.4;
-      let best = null, bd = Infinity;
-      tops.forEach((t, id) => { const d = Math.abs(t - target); if (d < bd) { bd = d; best = id; } });
-      if (best && best !== active) { active = best; paint(); }
-    }, { rootMargin: '-25% 0px -45% 0px', threshold: 0 });
-    items.forEach(([id]) => io.observe(document.getElementById(id)));
-    addEventListener('scroll', () => {
-      if (document.documentElement.scrollHeight - scrollY - innerHeight < 4) { active = items[items.length - 1][0]; paint(); }
-    }, { passive: true });
-    bindTips(rail);
-  }
-
-  /* ───────────────────────── Gutter dots spotlight ───────────────────────── */
-
-  function initGutters() {
-    const lits = $$('.dots-lit');
-    if (!lits.length || !finePointer.matches) return;
-    let raf = 0, mx = -999, my = -999;
-    const update = () => {
-      raf = 0;
-      lits.forEach((el) => {
-        const r = el.getBoundingClientRect();
-        const near = mx > r.left - 140 && mx < r.right + 140;
-        el.style.setProperty('--gx', mx - r.left + 'px');
-        el.style.setProperty('--gy', my - r.top + 'px');
-        el.style.setProperty('--lit', near ? 1 : 0);
-      });
-    };
-    addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
-    document.documentElement.addEventListener('pointerleave', () => lits.forEach((el) => el.style.setProperty('--lit', 0)));
   }
 
   /* ───────────────────────── Avatar follow pointer ───────────────────────── */
@@ -1144,24 +1094,19 @@
     }).catch(() => {});
   }
 
-  /* ───────────────────────── Floating command bar ───────────────────────── */
+  /* ───────────────────────── Bottom dock + command panel ───────────────────────── */
 
   function initCmdbar() {
     const host = $('[data-cmdbar]');
     if (!host) return;
     const bar = $('.cmdbar', host);
     const panel = $('[data-panel]', bar);
-    const trigger = $('[data-trigger]', bar);
-    const input = $('.cb-input', bar);
-    const hint = $('[data-hint]', bar);
-    let mode = null, items = [], active = 0;
-
-    const setHint = () => { hint.textContent = isDark() ? 'lights on' : 'lights off'; };
-    setHint();
-    document.addEventListener('themechange', setHint);
+    const dock = $('[data-dock]', bar);
+    let mode = null, items = [], active = 0, input = null;
 
     const sec = (id) => (isHome ? '#' + id : 'index.html#' + id);
     const I = {
+      sound: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',
       sun: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
       copy: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
       cal: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
@@ -1173,16 +1118,17 @@
       home: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
     };
     const ALL = () => [
-      { g: 'Actions', l: isDark() ? 'Lights on' : 'Lights off', sub: 'toggle theme', ico: I.sun, act: () => toggleTheme($('[data-theme-toggle]')) },
+      { g: 'Actions', l: isDark() ? 'Lights on' : 'Lights off', sub: 'toggle theme', ico: I.sun, act: () => toggleTheme($('[data-dock] [data-theme-toggle]')) },
+      { g: 'Actions', l: Sound.enabled ? 'Mute sounds' : 'Unmute sounds', sub: 'hover & click sounds', ico: I.sound, act: () => toggleSound() },
       { g: 'Actions', l: 'Book a call', ico: I.cal, act: () => open('book-call') },
       { g: 'Actions', l: 'Say hi', sub: 'send a message', ico: I.mail, act: () => open('say-hi') },
       { g: 'Actions', l: 'Copy email', sub: EMAIL, ico: I.copy, act: async () => { await copy(EMAIL); toast('Email copied'); } },
       { g: 'Pages', l: 'Home', ico: I.home, href: isHome ? '#home' : '/' },
       { g: 'Pages', l: 'All projects', ico: I.box, href: 'projects.html' },
       { g: 'Pages', l: 'Resume', sub: 'PDF', ico: I.file, href: 'resume.pdf', ext: true },
-      ...[['Contact', 'contact'], ['Projects', 'projects'], ['Tech stack', 'tech-stack'], ['Experience', 'experience'], ['Problem solving', 'problem-solving'], ['GitHub stats', 'github-stats'], ['Activity', 'github-activity']]
+      ...[['Projects', 'projects'], ['Tech stack', 'tech-stack'], ['Experience', 'experience'], ['Problem solving', 'problem-solving'], ['GitHub activity', 'github-activity'], ['Certifications', 'learning']]
         .map(([l, id]) => ({ g: 'Info', l, ico: I.hash, href: sec(id) })),
-      ...PROJECTS.flatMap((g) => g.items).filter((p) => p.url).map((p) => ({ g: 'Open source', l: p.name, sub: p.desc, ico: I.box, href: p.url, ext: true })),
+      ...ALL_PROJECTS().filter((p) => p.url).map((p) => ({ g: 'Open source', l: p.name, sub: p.desc, ico: I.box, href: p.url, ext: true })),
       { g: 'Elsewhere', l: 'GitHub', sub: GH_USER, ico: I.link, href: 'https://github.com/' + GH_USER, ext: true },
       { g: 'Elsewhere', l: 'LinkedIn', sub: 'sumeet-kobarne', ico: I.link, href: 'https://www.linkedin.com/in/sumeet-kobarne/', ext: true },
       { g: 'Elsewhere', l: 'LeetCode', sub: 'sumeetdk', ico: I.link, href: 'https://leetcode.com/sumeetdk', ext: true },
@@ -1195,26 +1141,39 @@
       const inner = panel.firstElementChild;
       panel.style.height = mode && inner ? inner.offsetHeight + 'px' : '0px';
     };
+    const fitWidth = () => {
+      const closedW = dock.scrollWidth + 2;
+      bar.style.width = (mode ? Math.max(closedW, Math.min(innerWidth * 0.92, 480)) : closedW) + 'px';
+    };
 
-    function renderSearch() {
+    function renderList() {
       const q = input.value.trim().toLowerCase();
       items = ALL().filter((it) => !q || `${it.l} ${it.sub || ''} ${it.g}`.toLowerCase().includes(q));
       items.sort((a, b) => GROUPS.indexOf(a.g) - GROUPS.indexOf(b.g));
       active = Math.min(active, Math.max(0, items.length - 1));
       let html = '';
       if (!items.length) html = `<div class="cb-empty">Nothing for “${esc(input.value)}”</div>`;
-      else {
-        GROUPS.forEach((g) => {
-          const list = items.map((it, i) => ({ it, i })).filter((x) => x.it.g === g);
-          if (!list.length) return;
-          html += `<div class="cb-group"><div class="cb-group-label">${g}</div>${list.map(({ it, i }) =>
-            `<div class="cb-item ${i === active ? 'active' : ''}" role="option" data-i="${i}" aria-selected="${i === active}"><span class="ci-ico">${it.ico}</span><span>${esc(it.l)}</span>${it.sub ? `<span class="ci-sub">${esc(it.sub)}</span>` : ''}</div>`).join('')}</div>`;
-        });
-      }
-      panel.innerHTML = `<div class="cmdbar-panel-inner"><div class="cb-list" role="listbox">${html}</div></div>`;
+      else GROUPS.forEach((g) => {
+        const list = items.map((it, i) => ({ it, i })).filter((x) => x.it.g === g);
+        if (!list.length) return;
+        html += `<div class="cb-group"><div class="cb-group-label">${g}</div>${list.map(({ it, i }) =>
+          `<div class="cb-item ${i === active ? 'active' : ''}" role="option" data-i="${i}" aria-selected="${i === active}"><span class="ci-ico">${it.ico}</span><span>${esc(it.l)}</span>${it.sub ? `<span class="ci-sub">${esc(it.sub)}</span>` : ''}</div>`).join('')}</div>`;
+      });
+      $('.cb-list', panel).innerHTML = html;
       fitPanel();
       const a = $('.cb-item.active', panel);
       if (a) a.scrollIntoView({ block: 'nearest' });
+    }
+
+    function renderSearch() {
+      panel.innerHTML = `<div class="cmdbar-panel-inner">
+        <div class="cb-search-row"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="cb-input" type="text" placeholder="Type a command or search…" autocomplete="off" spellcheck="false" aria-label="Search commands" /><kbd>esc</kbd></div>
+        <div class="cb-list" role="listbox"></div></div>`;
+      input = $('.cb-input', panel);
+      input.addEventListener('input', () => { active = 0; renderList(); });
+      renderList();
+      setTimeout(() => input.focus(), 30);
     }
 
     function renderSayHi() {
@@ -1283,26 +1242,21 @@
       mode = m;
       bar.dataset.state = 'open';
       bar.dataset.mode = m;
-      $$('.cb-icon', bar).forEach((i) => i.classList.toggle('on', i.dataset.mode === m));
-      if (m === 'search') {
-        input.value = ''; active = 0;
-        input.tabIndex = 0;
-        renderSearch();
-        setTimeout(() => input.focus(), 30);
-      } else {
-        input.blur();
-        if (m === 'say-hi') renderSayHi(); else renderBook();
-      }
+      $$('[data-mode]', dock).forEach((b) => b.classList.toggle('on', b.dataset.mode === m));
+      if (m === 'search') { active = 0; renderSearch(); }
+      else if (m === 'say-hi') renderSayHi();
+      else renderBook();
+      fitWidth();
     }
     function close() {
       if (!mode) return;
       mode = null;
       bar.dataset.state = 'closed';
       delete bar.dataset.mode;
-      $$('.cb-icon', bar).forEach((i) => i.classList.remove('on'));
-      input.tabIndex = -1;
-      input.blur();
+      $$('[data-mode]', dock).forEach((b) => b.classList.remove('on'));
+      if (input) input.blur();
       fitPanel();
+      fitWidth();
     }
     const run = (it) => {
       if (!it) return;
@@ -1311,62 +1265,138 @@
       if (it.ext) window.open(it.href, '_blank', 'noopener');
       else location.href = it.href;
     };
+    const go = (where) => {
+      Sound.click();
+      close();
+      if (where === 'resume') return window.open('resume.pdf', '_blank', 'noopener');
+      if (where === 'projects' && !isHome) return (location.href = 'projects.html');
+      const el = document.getElementById(where);
+      if (el) el.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+      else location.href = '/#' + where;
+    };
 
-    trigger.addEventListener('click', (e) => {
-      const icon = e.target.closest('.cb-icon');
-      if (icon) { e.stopPropagation(); return mode === icon.dataset.mode ? close() : open(icon.dataset.mode); }
-      if (e.target === input) return;
-      if (mode !== 'search') open('search');
-    });
-    trigger.addEventListener('keydown', (e) => {
-      if (e.target !== trigger && !e.target.classList.contains('cb-icon')) return;
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.click(); }
-    });
-    input.addEventListener('input', () => { active = 0; renderSearch(); });
+    $$('[data-mode]', dock).forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); mode === b.dataset.mode ? close() : open(b.dataset.mode); }));
+    $$('[data-go]', dock).forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
+    $$('button', dock).forEach((b) => b.addEventListener('pointerenter', Sound.hover));
     panel.addEventListener('click', (e) => { const it = e.target.closest('.cb-item'); if (it) run(items[+it.dataset.i]); });
     panel.addEventListener('mousemove', (e) => {
       const it = e.target.closest('.cb-item');
       if (it && +it.dataset.i !== active) { active = +it.dataset.i; $$('.cb-item', panel).forEach((x) => x.classList.toggle('active', +x.dataset.i === active)); }
     });
     document.addEventListener('pointerdown', (e) => { if (mode && !bar.contains(e.target)) close(); });
-    $$('[data-open-bar]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); open(b.dataset.openBar); }));
+    $$('[data-open-bar]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); open(b.dataset.openBar); }));
 
     document.addEventListener('keydown', (e) => {
-      const typing = /input|textarea|select/i.test(document.activeElement && document.activeElement.tagName) || (document.activeElement && document.activeElement.isContentEditable);
+      const ae = document.activeElement;
+      const typing = ae && (/input|textarea|select/i.test(ae.tagName) || ae.isContentEditable);
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); mode === 'search' ? close() : open('search'); return; }
       if (e.key === '/' && !typing) { e.preventDefault(); open('search'); return; }
       if (!mode) return;
       if (e.key === 'Escape') { e.preventDefault(); close(); return; }
-      if (mode !== 'search') return;
-      if (e.key === 'ArrowDown') { e.preventDefault(); active = (active + 1) % Math.max(1, items.length); renderSearch(); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); active = (active - 1 + items.length) % Math.max(1, items.length); renderSearch(); }
+      if (mode !== 'search' || !items.length) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); active = (active + 1) % items.length; renderList(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); active = (active - 1 + items.length) % items.length; renderList(); }
       else if (e.key === 'Enter') { e.preventDefault(); run(items[active]); }
     });
-    addEventListener('resize', () => mode && fitPanel());
+    addEventListener('resize', () => { fitWidth(); if (mode) fitPanel(); });
+    requestAnimationFrame(fitWidth);
+    document.fonts && document.fonts.ready.then(fitWidth);
     bindTips(bar);
+  }
+
+  /* ───────────────────────── Sound toggle ───────────────────────── */
+
+  function syncSoundButtons() {
+    $$('[data-sound-toggle]').forEach((b) => {
+      const on = Sound.enabled;
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
+      b.dataset.tip = on ? 'Sound on' : 'Sound off';
+    });
+  }
+  function toggleSound() {
+    Sound.setEnabled(!Sound.enabled);
+    Sound.click();
+    syncSoundButtons();
+    toast(Sound.enabled ? 'Sounds on' : 'Sounds muted');
+  }
+  function initSoundToggle() {
+    syncSoundButtons();
+    $$('[data-sound-toggle]').forEach((b) => b.addEventListener('click', toggleSound));
+  }
+
+  /* ───────────────────────── Rotating role ("I'm a [ … ]") ───────────────────────── */
+
+  function initRoles() {
+    const box = $('[data-roles]');
+    if (!box) return;
+    const roles = box.dataset.roles.split('|');
+    const text = $('.role-text', box);
+    let i = 0;
+    const measure = (t) => { text.textContent = t; return box.scrollWidth; };
+    box.style.width = box.offsetWidth + 'px';
+    if (reduceMotion.matches) return;
+    setInterval(() => {
+      if (document.hidden) return;
+      i = (i + 1) % roles.length;
+      box.classList.add('swap');
+      setTimeout(() => {
+        box.style.width = 'auto';
+        const w = measure(roles[i]);
+        box.style.width = box.offsetWidth + 'px';
+        box.style.width = w + 'px';
+        box.classList.remove('swap');
+      }, 230);
+    }, 2600);
+    addEventListener('resize', () => { box.style.width = 'auto'; box.style.width = box.offsetWidth + 'px'; });
+  }
+
+  /* ───────────────────────── Preloader (greetings) ───────────────────────── */
+
+  function runPreloader() {
+    const el = $('[data-preloader]');
+    if (!el || root.classList.contains('no-preload')) { if (el) el.remove(); return Promise.resolve(); }
+    const word = $('[data-word]', el);
+    const words = ['Hello', 'नमस्ते', 'नमस्कार', 'Hola', 'Bonjour', 'Ciao', 'こんにちは', 'Olá', 'Hallo', 'Xin chào', 'Hello'];
+    document.documentElement.style.overflow = 'hidden';
+    return new Promise((resolve) => {
+      let i = 0;
+      const step = () => {
+        word.textContent = words[i];
+        i++;
+        if (i < words.length) setTimeout(step, i === 1 ? 700 : 150);
+        else setTimeout(() => {
+          el.classList.add('leaving');
+          document.documentElement.style.overflow = '';
+          try { sessionStorage.setItem('sk-greeted', '1'); } catch (e) {}
+          resolve();
+          setTimeout(() => el.remove(), 1000);
+        }, 450);
+      };
+      step();
+    });
   }
 
   /* ───────────────────────── Boot ───────────────────────── */
 
   renderLogo();
   renderProjects();
-  renderProjectCards();
   renderTech();
-  revealAll();
   $$('[data-count]').forEach((el) => countIO.observe(el));
   initTheme();
-  initAccordion();
   initCopy();
   initGitHubStats();
+  initCPStats();
   initHoverPreview();
   initActivity();
   bindTips();
-  initRail();
-  initGutters();
   initFollowPointer();
   initBanner();
   initEarth();
   initVisitors();
   initCmdbar();
-  $$('.pill-sm, .cta, .contact-card, .stat, .proj-link, .explore-pill').forEach((el) => el.addEventListener('pointerenter', Sound.hover));
+  initSoundToggle();
+  initRoles();
+  $$('.social, .btn-primary, .btn-ghost, .pill-btn, .round-btn, .explore-pill, .p-card, .link-card').forEach((el) => el.addEventListener('pointerenter', Sound.hover));
+  runPreloader().then(() => revealAll());
 })();

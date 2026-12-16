@@ -5,6 +5,7 @@ set -e
 rm -rf dist
 mkdir -p dist
 cp index.html projects.html style.css main.js dist/
+mkdir -p dist/images && cp -R images/projects dist/images/
 for f in resume.pdf profile.jpg avatar-favicon.png robots.txt sitemap.xml; do
   cp "$f" dist/ 2>/dev/null || true
 done
