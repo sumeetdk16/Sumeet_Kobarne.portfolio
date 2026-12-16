@@ -1181,3 +1181,12 @@ a.link-card:hover { background: color-mix(in oklab, var(--secondary) 100%, trans
 .pet.asleep .pet-z { animation: pet-z 2s ease-in-out infinite; }
 @keyframes pet-z { 0% { opacity: 0; transform: translate(0, 4px) scale(.7); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -10px) scale(1.15); } }
 
+
+/* ---------- education ---------- */
+.tl-org a { color: inherit; text-decoration: underline dashed; text-decoration-color: color-mix(in oklab, var(--text) 35%, transparent); text-underline-offset: 4px; }
+.tl-org a:hover { color: var(--text); text-decoration-style: solid; }
+.tl-badge { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 500; color: #16a34a; background: color-mix(in oklab, #22c55e 14%, transparent); border: 1px solid color-mix(in oklab, #22c55e 35%, transparent); vertical-align: 1px; }
+.tl-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.dark .tl-badge { color: #4ade80; }
+.timeline.edu .tl-item { padding-bottom: 24px; }
+.timeline.edu .tl-item.now::before { background: #22c55e; box-shadow: 0 0 0 4px var(--bg), 0 0 0 7px color-mix(in oklab, #22c55e 30%, transparent); }

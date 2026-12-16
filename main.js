@@ -1206,7 +1206,7 @@
       { g: 'Pages', l: 'Home', ico: I.home, href: isHome ? '#home' : '/' },
       { g: 'Pages', l: 'All projects', ico: I.box, href: 'projects.html' },
       { g: 'Pages', l: 'Resume', sub: 'PDF', ico: I.file, href: 'resume.pdf', ext: true },
-      ...[['Projects', 'projects'], ['Tech stack', 'tech-stack'], ['Experience', 'experience'], ['Problem solving', 'problem-solving'], ['GitHub activity', 'github-activity'], ['Certifications', 'learning']]
+      ...[['Projects', 'projects'], ['Tech stack', 'tech-stack'], ['Experience', 'experience'], ['Education', 'education'], ['Problem solving', 'problem-solving'], ['GitHub activity', 'github-activity'], ['Certifications', 'learning']]
         .map(([l, id]) => ({ g: 'Info', l, ico: I.hash, href: sec(id) })),
       ...ALL_PROJECTS().filter((p) => p.url).map((p) => ({ g: 'Open source', l: p.name, sub: p.desc, ico: I.box, href: p.url, ext: true })),
       { g: 'Elsewhere', l: 'GitHub', sub: GH_USER, ico: I.link, href: 'https://github.com/' + GH_USER, ext: true },
