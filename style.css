@@ -1190,3 +1190,5 @@ a.link-card:hover { background: color-mix(in oklab, var(--secondary) 100%, trans
 .dark .tl-badge { color: #4ade80; }
 .timeline.edu .tl-item { padding-bottom: 24px; }
 .timeline.edu .tl-item.now::before { background: #22c55e; box-shadow: 0 0 0 4px var(--bg), 0 0 0 7px color-mix(in oklab, #22c55e 30%, transparent); }
+.tl-link { color: inherit; text-decoration: underline dashed; text-decoration-color: color-mix(in oklab, var(--text) 35%, transparent); text-underline-offset: 4px; }
+.tl-link:hover { text-decoration-style: solid; }

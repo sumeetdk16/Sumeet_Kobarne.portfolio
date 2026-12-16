@@ -58,9 +58,9 @@
       year: 'Client work',
       items: [
         {
-          name: 'PK Solar Power', url: null, badge: 'client',
+          name: 'PK Solar Power', url: 'https://pksolarpower.in/', badge: 'client',
           desc: 'Full-stack site for a rooftop solar installer.',
-          long: 'Built through Veloce Studios: a full-stack business website for a rooftop solar installation company, covering UI design, backend logic and production deployment.',
+          long: 'A full-stack business website for a rooftop solar installer serving Bhusawal, Jalgaon, Pune, Nashik and more: city landing pages, a quote form, subsidy info and gallery, with UI design, backend logic and production deployment.',
           points: ['Delivered end to end as a solo developer, from requirements brief to production release.'],
           tags: ['React', 'Node.js', 'UI/UX', 'Deployment'],
         },
@@ -90,6 +90,13 @@
   ];
   const EXTRA_PROJECTS = [
     {
+      name: 'Veloce Studio', url: 'https://website-agency-psi.vercel.app/',
+      desc: 'Website for my freelance web design & development studio.',
+      long: 'The site for Veloce Studio, my freelance web design & development agency: services, selected work, process, FAQ and client reviews, with a light/dark theme and motion-rich GSAP and WebGL interactions.',
+      points: ['Built and deployed as a solo developer.'],
+      tags: ['Next.js', 'React', 'GSAP', 'Three.js', 'Supabase'],
+    },
+    {
       name: 'DSA Practice', url: 'https://github.com/sumeetdk16/DSA-PRACTICE',
       desc: 'Daily DSA solutions in C++.',
       long: 'Daily solutions to data structures and algorithms problems from LeetCode and other platforms, focused on patterns and complexity analysis.',
@@ -105,7 +112,8 @@
     'Monetra': { status: 'live', sub: 'Food & Shopping Spends in One Dashboard', shot: 'monetra', home: true },
     'Criminal Network Analysis': { status: 'building', sub: 'Smart India Hackathon 2026 · PS 26189', art: 'graph', home: true },
     'Ollama AI Agent': { status: 'building', sub: 'Local-first Python AI Assistant', art: 'terminal' },
-    'PK Solar Power': { status: 'delivered', sub: 'Rooftop Solar Installer · Client Website', art: 'solar' },
+    'PK Solar Power': { status: 'live', sub: 'Rooftop Solar Installer · Client Website', shot: 'pksolar', freelance: true },
+    'Veloce Studio': { status: 'live', sub: 'Web Design & Development Agency', shot: 'veloce', freelance: true },
     'FrameVerse': { status: 'delivered', sub: 'E-commerce & Product Platform', art: 'frames' },
     'Whitfield Dental': { status: 'live', sub: 'Dental Clinic Website', shot: 'whitfield' },
     'Diamond D Pools': { status: 'live', sub: 'Pool Service Business Website', shot: 'diamondd' },
@@ -114,7 +122,7 @@
   const STACK_ICON = {
     'Next.js': ['nextdotjs', '000000', 1], 'React': ['react', '61DAFB'], 'Vercel': ['vercel', '000000', 1], 'JavaScript': ['javascript', 'F7DF1E'],
     'Chrome Extension': ['googlechrome', '4285F4'], 'Chrome MV3': ['googlechrome', '4285F4'], 'Python': ['python', '3776AB'], 'Ollama': ['ollama', '000000', 1],
-    'Node.js': ['nodedotjs', '5FA04E'], 'HTML': ['html5', 'E34F26'], 'CSS': ['css', '663399'], 'C++': ['cplusplus', '00599C'],
+    'Node.js': ['nodedotjs', '5FA04E'], 'GSAP': ['greensock', '0AE448'], 'Three.js': ['threedotjs', '000000', 1], 'Supabase': ['supabase', '3FCF8E'], 'HTML': ['html5', 'E34F26'], 'CSS': ['css', '663399'], 'C++': ['cplusplus', '00599C'],
     'REST APIs': 'api', 'Groq API': 'spark', 'LLM': 'spark', 'AI': 'spark', 'Storage API': 'db', 'Graph Analytics': 'api', 'UI/UX': 'code', 'Deployment': ['vercel', '000000', 1], 'DSA': 'code',
   };
   const ART = {
@@ -341,6 +349,12 @@
     $$('[data-projects], [data-project-cards]').forEach((host) => {
       const all = ALL_PROJECTS();
       const list = host.hasAttribute('data-project-cards') ? all : all.filter((p) => p.home);
+      host.innerHTML = list.map(projectCard).join('');
+      revealAll(host);
+      bindTips(host);
+    });
+    $$('[data-freelance]').forEach((host) => {
+      const list = ALL_PROJECTS().filter((p) => p.freelance);
       host.innerHTML = list.map(projectCard).join('');
       revealAll(host);
       bindTips(host);
@@ -1206,7 +1220,7 @@
       { g: 'Pages', l: 'Home', ico: I.home, href: isHome ? '#home' : '/' },
       { g: 'Pages', l: 'All projects', ico: I.box, href: 'projects.html' },
       { g: 'Pages', l: 'Resume', sub: 'PDF', ico: I.file, href: 'resume.pdf', ext: true },
-      ...[['Projects', 'projects'], ['Tech stack', 'tech-stack'], ['Experience', 'experience'], ['Education', 'education'], ['Problem solving', 'problem-solving'], ['GitHub activity', 'github-activity'], ['Certifications', 'learning']]
+      ...[['Projects', 'projects'], ['Tech stack', 'tech-stack'], ['Experience', 'experience'], ['Freelance work', 'freelance'], ['Education', 'education'], ['Problem solving', 'problem-solving'], ['GitHub activity', 'github-activity'], ['Certifications', 'learning']]
         .map(([l, id]) => ({ g: 'Info', l, ico: I.hash, href: sec(id) })),
       ...ALL_PROJECTS().filter((p) => p.url).map((p) => ({ g: 'Open source', l: p.name, sub: p.desc, ico: I.box, href: p.url, ext: true })),
       { g: 'Elsewhere', l: 'GitHub', sub: GH_USER, ico: I.link, href: 'https://github.com/' + GH_USER, ext: true },
