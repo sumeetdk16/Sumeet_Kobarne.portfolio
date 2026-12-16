@@ -203,28 +203,19 @@
   /* ───────────────────────── Pixel "S" logo ───────────────────────── */
 
   function renderLogo() {
-    const host = $('[data-logo]');
-    if (!host) return;
-    const rows = [
-      '.#####.',
-      '##...##',
-      '##.....',
-      '.#####.',
-      '.....##',
-      '##...##',
-      '.#####.',
-    ];
-    const px = 3.6, off = 1.8;
-    let rects = '';
-    rows.forEach((r, y) => [...r].forEach((ch, x) => {
-      if (ch !== '#') return;
-      const shade = (x + y) % 3 === 0 ? '#7cc4ff' : (x + y) % 3 === 1 ? '#3b8dff' : '#2563eb';
-      rects += `<rect x="${off + x * px + 1.2}" y="${off + y * px + 1.2}" width="${px}" height="${px}" fill="#0b2a66" opacity=".55"/>`;
-      rects += `<rect x="${off + x * px}" y="${off + y * px}" width="${px}" height="${px}" fill="${shade}"/>`;
-      rects += `<rect x="${off + x * px}" y="${off + y * px}" width="${px * 0.45}" height="${px * 0.45}" fill="#e0f2ff"/>`;
-    }));
-    host.innerHTML = `<svg viewBox="0 0 30 30" width="28.8" height="28.8" shape-rendering="crispEdges">${rects}</svg>`;
+    // Crisp terminal tile: pixel "S" + blinking cursor block → "S_"
+    const S = ['.###.', '#...#', '#....', '.###.', '....#', '#...#', '.###.'];
+    let px = '';
+    S.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') px += `M${2 + x} ${3 + y}h1v1h-1z`; }));
+    $$('[data-logo]').forEach((host) => {
+      host.innerHTML = `<svg viewBox="0 0 13 13" width="34" height="34" shape-rendering="crispEdges" aria-hidden="true">
+        <rect class="lg-tile" x="0.4" y="0.4" width="12.2" height="12.2" rx="3" shape-rendering="geometricPrecision"/>
+        <path class="lg-glyph" d="${px}"/>
+        <rect class="lg-cursor" x="8" y="9" width="3" height="1"/>
+      </svg>`;
+    });
   }
+
 
   /* ───────────────────────── Theme ───────────────────────── */
 
@@ -1087,11 +1078,100 @@
         ? `<span class="odo-digit"><span class="odo-strip" data-d="${ch}">${'0123456789'.split('').map((x) => `<span>${x}</span>`).join('')}</span></span>`
         : `<span>${ch}</span>`)).join('');
       $('[data-visitors-sr]', pill).textContent = `Say hi to ${n.toLocaleString('en-US')} peeps`;
-      pill.hidden = false;
+      pill.classList.add('has-count');
       const roll = () => $$('.odo-strip', odo).forEach((s) => (s.style.transform = `translateY(${-14 * +s.dataset.d}px)`));
       if (reduceMotion.matches) roll();
       else onVisible(pill, (v) => v && requestAnimationFrame(roll));
     }).catch(() => {});
+  }
+
+  /* ───────────────────────── Custom cursor ───────────────────────── */
+
+  function initCursor() {
+    const dot = $('[data-cursor]');
+    if (!dot || !finePointer.matches || reduceMotion.matches) { if (dot) dot.remove(); return; }
+    root.classList.add('has-cursor');
+    let x = -100, y = -100, cx = -100, cy = -100, raf = 0;
+    const tick = () => {
+      cx += (x - cx) * 0.22; cy += (y - cy) * 0.22;
+      dot.style.transform = `translate(${cx}px, ${cy}px)`;
+      raf = Math.abs(x - cx) + Math.abs(y - cy) > 0.3 ? requestAnimationFrame(tick) : 0;
+    };
+    addEventListener('pointermove', (e) => {
+      x = e.clientX; y = e.clientY;
+      dot.classList.add('on');
+      const t = e.target.closest && e.target.closest('a, button, [role="button"], .tech-pill, .cal-dot, .cal-sticker, .u, .pet, input, textarea');
+      dot.classList.toggle('big', !!t && !/input|textarea/i.test(t.tagName));
+      dot.classList.toggle('text', !!t && /input|textarea/i.test(t.tagName));
+      if (!raf) raf = requestAnimationFrame(tick);
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => dot.classList.remove('on'));
+    addEventListener('pointerdown', () => dot.classList.add('press'));
+    addEventListener('pointerup', () => dot.classList.remove('press'));
+  }
+
+  /* ───────────────────────── Pixel pet (chases the cursor, naps when idle) ───────────────────────── */
+
+  function initPet() {
+    const pet = $('[data-pet]');
+    if (!pet || !finePointer.matches || reduceMotion.matches) { if (pet) pet.remove(); return; }
+    // 16×16 sprites — # outline, o fur, e eye, p pink, - closed eye
+    const F = {
+      sit: [
+        '................', '....#.....#.....', '...#p#...#p#....', '...#oo###oo#....', '...#ooooooo#....', '...#oeoooeo#....',
+        '...#ooopooo#....', '....#ooooo#.....', '....#ooooo#.....', '...#ooooooo#....', '...#ooooooo#.##.', '...#ooooooo##oo#',
+        '...#oo#o#oo#o##.', '...#oo#o#oo##...', '....##.#.##.....', '................'],
+      run1: [
+        '................', '................', '...........#..#.', '..........#o##o#', '#.........#oooo#', '#o........#oeoe#',
+        '.#o.......#ooop#', '..#########ooo#.', '..#ooooooooooo#.', '..#ooooooooooo#.', '..#oooooooooo#..', '...#o#####o#o#..',
+        '...#o#...#o##o#.', '...##.....##.##.', '................', '................'],
+      run2: [
+        '................', '................', '...........#..#.', '..........#o##o#', '..........#oooo#', '##........#oeoe#',
+        '.#o#......#ooop#', '..#########ooo#.', '..#ooooooooooo#.', '..#ooooooooooo#.', '..#oooooooooo#..', '...#o##o###o#...',
+        '..#o#..#o##o#...', '..##...##.##....', '................', '................'],
+      sleep: [
+        '................', '................', '................', '................', '................', '................',
+        '................', '................', '.....#....#.....', '....#p#..#p#....', '...#oo####oo#...', '..#oo-oo-ooooo#.',
+        '..#ooopoooooooo#', '..#oooooooooo#o#', '...############.', '................'],
+    };
+    const COL = { '#': '#18181b', o: '#fafafa', e: '#18181b', p: '#f9a8d4', '-': '#18181b' };
+    const frames = {};
+    for (const k in F) {
+      const c = document.createElement('canvas'); c.width = c.height = 16;
+      const g = c.getContext('2d');
+      F[k].forEach((row, y) => [...row].forEach((ch, x) => { if (COL[ch]) { g.fillStyle = COL[ch]; g.fillRect(x, y, 1, 1); } }));
+      frames[k] = c;
+    }
+    const cv = $('canvas', pet), g = cv.getContext('2d');
+    const draw = (k) => { g.clearRect(0, 0, 16, 16); g.drawImage(frames[k], 0, 0); };
+
+    let px = 32, py = 64, tx = px, ty = py, idle = 0, step = 0, follow = true;
+    try { follow = localStorage.getItem('pet') !== 'stay'; } catch (e) {}
+    addEventListener('pointermove', (e) => { tx = e.clientX; ty = e.clientY; }, { passive: true });
+    pet.addEventListener('click', () => {
+      follow = !follow;
+      try { localStorage.setItem('pet', follow ? 'follow' : 'stay'); } catch (e) {}
+      Sound.blip(follow ? 988 : 660, 0.04, 0.12);
+      toast(follow ? 'Pixel is following you' : 'Pixel will stay put');
+    });
+    draw('sit');
+    setInterval(() => {
+      if (document.hidden) return;
+      const dx = tx - (px + 16), dy = ty - (py + 28), d = Math.hypot(dx, dy);
+      if (follow && d > 44) {
+        const sp = Math.min(14, d / 6 + 4);
+        px += (dx / d) * sp; py += (dy / d) * sp;
+        idle = 0; step++;
+        draw(step % 2 ? 'run1' : 'run2');
+        pet.classList.toggle('flip', dx < 0);
+      } else {
+        idle++;
+        draw(idle > 60 ? 'sleep' : 'sit');
+      }
+      pet.classList.toggle('asleep', idle > 60);
+      px = Math.max(0, Math.min(innerWidth - 32, px)); py = Math.max(0, Math.min(innerHeight - 32, py));
+      pet.style.transform = `translate(${px}px, ${py}px)`;
+    }, 80);
   }
 
   /* ───────────────────────── Bottom dock + command panel ───────────────────────── */
@@ -1397,6 +1477,8 @@
   initCmdbar();
   initSoundToggle();
   initRoles();
+  initCursor();
+  initPet();
   $$('.social, .btn-primary, .btn-ghost, .pill-btn, .round-btn, .explore-pill, .p-card, .link-card').forEach((el) => el.addEventListener('pointerenter', Sound.hover));
   runPreloader().then(() => revealAll());
 })();

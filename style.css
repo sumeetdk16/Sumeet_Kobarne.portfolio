@@ -1105,3 +1105,78 @@ body { font-family: var(--font-body); font-feature-settings: normal; }
 .dark .mx-footer .visitor-glass { color: #e4e4e7; background: #0a0a0a8c; border-color: #ffffff2e; }
 .mx-footer .visitor-glass .odometer { font-family: var(--font-serif); font-style: italic; font-size: 17px; }
 .mx-footer .visitor-glass .visitor-inner > span:last-child { font-family: var(--font-serif); font-style: italic; font-size: 16px; margin-left: 6px; }
+
+/* ---------- logo: "S_" terminal tile ---------- */
+.corner-logo .logo { width: 34px; height: 34px; filter: none; }
+.logo .lg-tile { fill: var(--text); stroke: color-mix(in oklab, var(--text) 70%, transparent); stroke-width: .5; }
+.logo .lg-glyph { fill: var(--bg); }
+.logo .lg-cursor { fill: #3b82f6; animation: lg-blink 1.1s steps(1) infinite; }
+.dark .logo .lg-cursor { fill: #60a5fa; }
+@keyframes lg-blink { 50% { opacity: 0; } }
+.corner-logo { filter: drop-shadow(0 4px 10px #0000002e); transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+.corner-logo:hover { transform: rotate(-6deg) scale(1.08); }
+.corner-logo:hover .logo { transform: none; }
+@media (prefers-reduced-motion: reduce) { .logo .lg-cursor { animation: none; } }
+
+/* ---------- preloader: always black ---------- */
+.preloader, .dark .preloader { background: #0a0a0a; color: #ff6a00; }
+.preloader-curve, .dark .preloader-curve { fill: #0a0a0a; }
+.preloader-word { color: #ff6a00; }
+
+/* ---------- link cards with hover arrow ---------- */
+.link-card { flex-direction: row; align-items: center; gap: 14px; position: relative; }
+.lc-text { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 2px; }
+.lc-text b { font-size: 15.5px; font-weight: 600; color: var(--text); }
+.lc-text > span { font-size: 13px; color: var(--muted); }
+.lc-ico { display: inline-flex; width: 38px; height: 38px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
+.lc-arrow { flex-shrink: 0; color: var(--muted); opacity: 0; transform: translateX(-8px); transition: opacity .25s var(--ease), transform .25s var(--ease), color .2s; }
+a.link-card:hover .lc-arrow, a.link-card:focus-visible .lc-arrow { opacity: 1; transform: none; }
+a.link-card:hover { background: color-mix(in oklab, var(--secondary) 100%, transparent); }
+.dark .link-card { background: #161616; border-color: #ffffff1f; }
+.dark a.link-card:hover { background: #1c1c1c; border-color: #ffffff38; }
+
+/* ---------- footer polish ---------- */
+.fs-sep { width: 1px; height: 22px; margin: 0 8px; background: var(--border); }
+.social-hi { background: #facc15; border-radius: 10px; box-shadow: inset 0 -2px 0 #0000001f; }
+.social-hi:hover { background: #fde047; }
+.dark { --earth-deep: 8 34 92; --earth-ocean: 29 78 216; --earth-light: 147 197 253; --earth-cloud: 239 246 255; }
+.mx-footer .visitor-glass { cursor: pointer; padding: 7px 18px 7px 8px; gap: 0; letter-spacing: 0; }
+.mx-footer .visitor-glass .faces { margin: 0 10px 0 0; }
+.mx-footer .visitor-glass .faces svg { width: 26px; height: 26px; margin-left: -8px; box-shadow: 0 0 0 2px #fff; }
+.mx-footer .visitor-glass .faces svg:first-child { margin-left: 0; }
+.mx-footer .visitor-glass .odometer { font-size: 22px; margin: 0; }
+.mx-footer .visitor-glass .odo-digit, .mx-footer .visitor-glass .odometer { height: 24px; line-height: 24px; }
+.mx-footer .visitor-glass .odo-strip span { height: 14px; }
+.mx-footer .visitor-glass .visitor-inner > span:last-child { font-size: 19px; color: var(--muted); }
+.mx-footer .visitor-glass:not(.has-count) .odometer, .mx-footer .visitor-glass:not(.has-count) .visitor-inner > span:last-child { display: none; }
+.mx-footer .visitor-glass.has-count .v-say { display: none; }
+.v-say { font-family: var(--font-serif); font-style: italic; font-size: 20px; }
+.dark .mx-footer .visitor-glass { background: #141414cc; border-color: #ffffff26; color: #fafafa; box-shadow: inset 0 1px #ffffff1f, 0 6px 24px #0008; }
+.dark .mx-footer .visitor-glass .faces svg { box-shadow: 0 0 0 2px #141414; }
+.mx-footer .visitor-glass:hover { transform: translateY(-2px); }
+.mx-footer .visitor-glass { transition: transform .25s var(--ease); }
+
+/* ---------- dock in dark ---------- */
+.dark .dock-bar.cmdbar { background: #121212e6; border-color: #ffffff1f; }
+.dark .dock button { background: #262626; border-color: #ffffff14; color: #f4f4f5; box-shadow: inset 0 1px 0 #ffffff12; }
+.dark .dock button.on { background: #fafafa; color: #0a0a0a; }
+
+/* ---------- custom cursor ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .has-cursor, .has-cursor * { cursor: none !important; }
+  .has-cursor input, .has-cursor textarea { cursor: text !important; }
+}
+.cursor-dot { position: fixed; left: 0; top: 0; z-index: 300; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; pointer-events: none; background: #fff; mix-blend-mode: difference; opacity: 0; transition: width .25s var(--ease), height .25s var(--ease), margin .25s var(--ease), opacity .2s; will-change: transform; }
+.cursor-dot.on { opacity: 1; }
+.cursor-dot.big { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+.cursor-dot.text { width: 3px; height: 22px; margin: -11px 0 0 -1.5px; border-radius: 2px; }
+.cursor-dot.press { width: 10px; height: 10px; margin: -5px 0 0 -5px; }
+.cursor-dot.big.press { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+
+/* ---------- pixel pet ---------- */
+.pet { position: fixed; left: 0; top: 0; z-index: 60; width: 32px; height: 32px; transition: transform .08s linear; filter: drop-shadow(0 2px 0 #00000026); }
+.pet canvas { width: 32px; height: 32px; image-rendering: pixelated; }
+.pet.flip canvas { transform: scaleX(-1); }
+.pet-z { position: absolute; right: -6px; top: -8px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--muted); opacity: 0; }
+.pet.asleep .pet-z { animation: pet-z 2s ease-in-out infinite; }
+@keyframes pet-z { 0% { opacity: 0; transform: translate(0, 4px) scale(.7); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -10px) scale(1.15); } }
