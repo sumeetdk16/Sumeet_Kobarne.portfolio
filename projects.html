@@ -1,565 +1,153 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
-
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <script>document.documentElement.dataset.theme=localStorage.getItem('rbp-theme')||'dark';</script>
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-
-  <!-- ── Primary SEO ──────────────────────────────────────────────── -->
-  <title>Projects by Sumeet Kobarne | Full Stack Developer Portfolio</title>
-  <meta name="description" content="Explore projects built by Sumeet Kobarne — Full Stack Developer from Pune. Web apps, tools, and more built with React, Node.js, and modern web technologies." />
-  <meta name="keywords" content="Sumeet Kobarne projects, Full Stack projects, React projects, Node.js, Web Development portfolio, Pune developer" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Projects — Sumeet Kobarne</title>
+  <meta name="description" content="Sumeet Kobarne is a Computer Science undergrad and full-stack developer from Pune building production web apps with React, Next.js and Node.js. 920+ DSA problems solved, CodeChef 3-star." />
   <meta name="author" content="Sumeet Kobarne" />
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://sumeetkobarne.vercel.app/projects" />
-  <link rel="alternate" hreflang="en" href="https://sumeetkobarne.vercel.app/projects" />
-  <link rel="alternate" hreflang="en-IN" href="https://sumeetkobarne.vercel.app/projects" />
-  <link rel="alternate" hreflang="x-default" href="https://sumeetkobarne.vercel.app/projects" />
-
-  <!-- ── Open Graph ────────────────────────────────────────────────── -->
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://sumeetkobarne.vercel.app/projects" />
-  <meta property="og:title" content="Projects | Sumeet Kobarne — Full Stack Developer" />
-  <meta property="og:description" content="Explore projects built by Sumeet Kobarne — Full Stack Developer from Pune. React, Node.js, and modern web APIs." />
+  <meta property="og:url" content="https://sumeetkobarne.vercel.app/" />
+  <meta property="og:title" content="Sumeet Kobarne — Full-Stack Developer" />
+  <meta property="og:description" content="CS undergrad shipping production web apps. React, Next.js, Node.js, MongoDB. CodeChef 3-star." />
   <meta property="og:image" content="https://sumeetkobarne.vercel.app/profile.jpg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Sumeet Kobarne — Full Stack Developer from Pune" />
-  <meta property="og:locale" content="en_IN" />
   <meta property="og:site_name" content="Sumeet Kobarne" />
-
-  <!-- ── Twitter Card ──────────────────────────────────────────────── -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Projects | Sumeet Kobarne" />
-  <meta name="twitter:description" content="Full Stack Developer projects — React, Node.js, and modern web tech." />
+  <meta name="twitter:title" content="Sumeet Kobarne — Full-Stack Developer" />
   <meta name="twitter:image" content="https://sumeetkobarne.vercel.app/profile.jpg" />
-  <meta name="twitter:image:alt" content="Sumeet Kobarne — Full Stack Developer from Pune" />
-  <meta name="twitter:creator" content="@sumeetdk16" />
-  <meta name="twitter:site" content="@sumeetdk16" />
-
-  <!-- ── Theme & Resource hints ───────────────────────────────────── -->
-  <meta name="theme-color" content="#0d0a08" />
-  <link rel="icon" type="image/png" href="avatar-favicon.png?v=2" />
-  <link rel="apple-touch-icon" href="avatar-favicon.png?v=2" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-  <link rel="stylesheet" href="style.css" />
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://sumeetkobarne.vercel.app/" },
-      { "@type": "ListItem", "position": 2, "name": "Projects", "item": "https://sumeetkobarne.vercel.app/projects" }
-    ]
-  }
-  </script>
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    "name": "Projects by Sumeet Kobarne",
-    "description": "Web applications and tools built by Sumeet Kobarne — Full Stack Developer from Pune.",
-    "url": "https://sumeetkobarne.vercel.app/projects",
-    "author": {
-      "@type": "Person",
-      "name": "Sumeet Kobarne",
-      "url": "https://sumeetkobarne.vercel.app/"
-    },
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "item": {
-          "@type": "SoftwareApplication",
-          "name": "Waste Snap",
-          "description": "Real-time waste image classifier that identifies recyclable vs garbage, saves location, and tracks user points. Built with high-accuracy machine learning models.",
-          "url": "https://github.com/sumeetdk16/waste-snap",
-          "applicationCategory": "WebApplication",
-          "author": { "@type": "Person", "name": "Sumeet Kobarne" }
-        }
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "item": {
-          "@type": "SoftwareApplication",
-          "name": "Newsify",
-          "description": "Real-time news curation engine with custom topic and regional interest filters. Built with React and dynamic article aggregation.",
-          "url": "https://github.com/sumeetdk16/newsify",
-          "applicationCategory": "WebApplication",
-          "author": { "@type": "Person", "name": "Sumeet Kobarne" }
-        }
-      },
-      {
-        "@type": "ListItem",
-        "position": 3,
-        "item": {
-          "@type": "SoftwareApplication",
-          "name": "Currency Xchange",
-          "description": "Global exchange rate tracker with custom React hooks for state sync and real-time external API integration. Tailwind CSS UI.",
-          "url": "https://github.com/sumeetdk16/currency-xchange",
-          "applicationCategory": "WebApplication",
-          "author": { "@type": "Person", "name": "Sumeet Kobarne" }
-        }
-      },
-      {
-        "@type": "ListItem",
-        "position": 4,
-        "item": {
-          "@type": "SoftwareApplication",
-          "name": "Task Master",
-          "description": "Full-stack task management app with CRUD operations, real-time updates, and optimized state handling.",
-          "url": "https://github.com/sumeetdk16/task-master",
-          "applicationCategory": "WebApplication",
-          "author": { "@type": "Person", "name": "Sumeet Kobarne" }
-        }
-      }
-    ]
-  }
-  </script>
-
-  <style>
-    .bg-green {
-      background: linear-gradient(140deg, #081a0e 0%, #0c2e18 55%, #0e3f22 100%)
-    }
-
-    .bg-blue {
-      background: linear-gradient(140deg, #080d28 0%, #0b153e 55%, #0d1d56 100%)
-    }
-
-    .bg-purple {
-      background: linear-gradient(140deg, #110828 0%, #1c0d46 55%, #250f5e 100%)
-    }
-
-    .bg-warm {
-      background: linear-gradient(140deg, #1a0a02 0%, #311508 55%, #431c0a 100%)
-    }
-
-    .em-lg {
-      font-size: 80px;
-      filter: drop-shadow(0 6px 20px rgba(0, 0, 0, .5))
-    }
-  </style>
-</head>
-
-<body class="projects-page">
-  <a class="skip" href="#main">Skip to main content</a>
-  <div class="rail rail-t" aria-hidden="true"></div>
-  <div class="rail rail-l" aria-hidden="true"></div>
-  <div class="rail rail-r" aria-hidden="true"></div>
-  <!-- Shader backdrop managed by shader.js -->
-
-  <nav class="nav" aria-label="Primary navigation">
-    <div class="nav-pill">
-      <div class="nav-ind" aria-hidden="true"></div>
-      <a class="nav-a" href="index.html">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        <span>Home</span>
-      </a>
-      <a class="nav-a on" href="projects.html" aria-current="page">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="6" height="6" rx="1"/><rect x="9" y="3" width="13" height="6" rx="1"/><rect x="2" y="12" width="13" height="6" rx="1"/><rect x="18" y="12" width="4" height="6" rx="1"/></svg>
-        <span>Projects</span>
-      </a>
-      <a class="nav-a" href="about.html">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-        <span>About</span>
-      </a>
-      <div class="nav-sep" aria-hidden="true"></div>
-      <button class="theme-btn" id="theme-btn" aria-label="Toggle colour theme"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12zm0-2a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM11 1h2v3h-2V1zm0 19h2v3h-2v-3zM3.515 4.929l1.414-1.414L7.05 5.636 5.636 7.05 3.515 4.93zM16.95 18.364l1.414-1.414 2.121 2.121-1.414 1.414-2.121-2.121zm2.121-14.85l1.414 1.415-2.121 2.121-1.414-1.414 2.121-2.121zM5.636 16.95l1.414 1.414-2.121 2.121-1.414-1.414 2.121-2.121zM23 11v2h-3v-2h3zM4 11v2H1v-2h3z"/></svg></button>
-    </div>
-    <!-- Mobile hamburger -->
-    <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
-  </nav>
-
-  <!-- Mobile drawer -->
-  <div class="nav-drawer" id="nav-drawer" role="dialog" aria-modal="true" aria-label="Navigation menu">
-    <div class="nav-drawer-backdrop" id="nav-drawer-backdrop"></div>
-    <div class="nav-drawer-panel">
-      <button class="drawer-close-btn" id="drawer-close-btn" aria-label="Close menu">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-        </svg>
-      </button>
-      <div class="ham-brand">
-        <span class="ham-initials">Sumeet Kobarne</span>
-        <span class="ham-tagline">Full Stack Developer</span>
-      </div>
-      <nav class="nav-drawer-links">
-        <a class="nav-drawer-link" href="index.html">
-          <span class="ham-num">1.</span><span class="ham-label">Home</span>
-        </a>
-        <a class="nav-drawer-link on" href="projects.html">
-          <span class="ham-num">2.</span><span class="ham-label">Projects</span>
-        </a>
-        <a class="nav-drawer-link" href="about.html">
-          <span class="ham-num">3.</span><span class="ham-label">About</span>
-        </a>
-      </nav>
-      <div class="nav-drawer-footer">
-        <div class="ham-social">
-          <a href="mailto:kobarne21@gmail.com" class="ham-soc-link">Email</a>
-          <span class="ham-soc-dot" aria-hidden="true">·</span>
-          <a href="https://www.linkedin.com/in/sumeet-kobarne/" target="_blank" rel="noopener" class="ham-soc-link">LinkedIn</a>
-          <span class="ham-soc-dot" aria-hidden="true">·</span>
-          <a href="https://github.com/sumeetdk16" target="_blank" rel="noopener" class="ham-soc-link">GitHub</a>
-        </div>
-        <button class="nav-drawer-theme-btn" id="nav-drawer-theme-btn" aria-label="Toggle colour theme"></button>
-      </div>
-    </div>
-  </div>
-
-  <div class="shell">
-    <main id="main">
-      <div class="wrap-lg">
-
-        <div class="projects-header">
-          <span class="label">Projects</span>
-          <h1 class="h-lg r shiny-text"
-            style="font-size:clamp(32px, 5vw, 44px); line-height:1.2; font-weight:600; margin-top:8px;">Curated projects
-            showcasing <span id="proj-hl">technical depth</span>.</h1>
-          <p class="r"
-            style="font-size:16px; color:var(--muted); line-height:1.6; margin-top:14px; max-width:600px; margin-left:auto; margin-right:auto; transition-delay:.07s;">
-            Built with React, Node.js, and Modern Web APIs.
-          </p>
-        </div>
-
-        <h2 class="list-h shiny-text r" style="margin-bottom:32px;font-size:clamp(16px,2vw,20px);">Featured Projects</h2>
-
-        <div class="proj-grid-new" style="margin-bottom: 96px;">
-
-          <!-- 01 Waste Snap -->
-          <div class="r" style="transition-delay:.05s;">
-            <article class="proj-card-new">
-              <div class="proj-header-new">
-                <div class="proj-icon-box green">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4.5 16.5c-1.5-1.25-2.5-3-2.5-5 0-4 3.5-7.5 7.5-7.5h2.5" />
-                    <path d="M8 2 11 4.5 8 7" />
-                    <path d="M19.5 7.5c1.5 1.25 2.5 3 2.5 5 0 4-3.5 7.5-7.5 7.5H12" />
-                    <path d="M16 22 13 19.5 16 17" />
-                  </svg>
-                </div>
-                <span class="proj-num-new">01</span>
-              </div>
-              <h3 class="proj-title-new">Waste Snap</h3>
-              <ul class="proj-features-list">
-                <li>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span>Real-time waste image classifier.</span>
-                </li>
-                <li>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span>Identifies recyclable vs garbage.</span>
-                </li>
-                <li>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span>Saves location & tracks points.</span>
-                </li>
-                <li>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span>Built with high-accuracy models.</span>
-                </li>
-              </ul>
-              <p style="font-size:12px;font-family:var(--mono);color:var(--muted);margin-bottom:16px;letter-spacing:.04em;">React · Node.js · TensorFlow · MongoDB</p>
-              <a class="proj-link-new" href="https://github.com/sumeetdk16/waste-snap" target="_blank" rel="noopener">View on GitHub ↗</a>
-            </article>
-          </div>
-
-          <!-- 02 Newsify -->
-          <div class="r" style="transition-delay:.1s;">
-            <article class="proj-card-new">
-              <div class="proj-header-new">
-                <div class="proj-icon-box blue">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path
-                      d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
-                    <path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z" />
-                  </svg>
-                </div>
-                <span class="proj-num-new">02</span>
-              </div>
-              <h3 class="proj-title-new">Newsify</h3>
-              <ul class="proj-features-list">
-                <li>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span>Real-time news curation engine.</span>
-                </li>
-                <li>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span>Custom topic & regional interest.</span>
-                </li>
-                <li>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span>Dynamic article aggregation.</span>
-                </li>
-                <li>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span>Responsive headline previews.</span>
-                </li>
-              </ul>
-              <p style="font-size:12px;font-family:var(--mono);color:var(--muted);margin-bottom:16px;letter-spacing:.04em;">React · Node.js · News API · Tailwind CSS</p>
-              <a class="proj-link-new" href="https://github.com/sumeetdk16/newsify" target="_blank" rel="noopener">View on GitHub ↗</a>
-            </article>
-          </div>
-
-          <!-- 03 Currency Xchange -->
-          <div class="r" style="transition-delay:.15s;">
-            <article class="proj-card-new">
-              <div class="proj-header-new">
-                <div class="proj-icon-box yellow">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="8" cy="12" r="6" />
-                    <circle cx="16" cy="12" r="6" />
-                  </svg>
-                </div>
-                <span class="proj-num-new">03</span>
-              </div>
-              <h3 class="proj-title-new">Currency Xchange</h3>
-              <ul class="proj-features-list">
-                <li>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span>Global exchange rate tracker.</span>
-                </li>
-                <li>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span>Custom hooks for state sync.</span>
-                </li>
-                <li>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span>External API house-keeping.</span>
-                </li>
-                <li>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span>Sleek Tailwind-driven UI.</span>
-                </li>
-              </ul>
-              <p style="font-size:12px;font-family:var(--mono);color:var(--muted);margin-bottom:16px;letter-spacing:.04em;">React · Custom Hooks · Exchange Rate API · Tailwind CSS</p>
-              <a class="proj-link-new" href="https://github.com/sumeetdk16/currency-xchange" target="_blank" rel="noopener">View on GitHub ↗</a>
-            </article>
-          </div>
-
-          <!-- 04 Task Master -->
-          <div class="r" style="transition-delay:.2s;">
-            <article class="proj-card-new">
-              <div class="proj-header-new">
-                <div class="proj-icon-box purple">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m9 11 3 3L22 4" />
-                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-                  </svg>
-                </div>
-                <span class="proj-num-new">04</span>
-              </div>
-              <h3 class="proj-title-new">Task Master</h3>
-              <ul class="proj-features-list">
-                <li>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span>Full-stack task management.</span>
-                </li>
-                <li>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span>CRUD for complex workflows.</span>
-                </li>
-                <li>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span>Seamless real-time updates.</span>
-                </li>
-                <li>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span>Optimized state handling.</span>
-                </li>
-              </ul>
-              <p style="font-size:12px;font-family:var(--mono);color:var(--muted);margin-bottom:16px;letter-spacing:.04em;">React · Node.js · Express · MongoDB</p>
-              <a class="proj-link-new" href="https://github.com/sumeetdk16/task-master" target="_blank" rel="noopener">View on GitHub ↗</a>
-            </article>
-          </div>
-
-        </div>
-
-      </div><!-- /wrap-lg -->
-
-      <footer class="footer">
-        <div class="wrap">
-          <div class="footer-grid">
-            <!-- Navigation -->
-            <div class="footer-col">
-              <h3>Navigation</h3>
-              <div class="footer-links">
-                <a href="index.html" class="footer-link">Home →</a>
-                <a href="projects.html" class="footer-link">Projects →</a>
-                <a href="about.html" class="footer-link">About →</a>
-                <a href="resume.pdf" download class="footer-link">Resume →</a>
-              </div>
-            </div>
-
-            <!-- Contact -->
-            <div class="footer-col">
-              <h3>Contact</h3>
-              <div class="footer-info">
-                <div class="footer-info-item">
-                  <a href="mailto:kobarne21@gmail.com">kobarne21@gmail.com</a>
-                </div>
-                <div class="footer-info-item">
-                  <a href="https://www.linkedin.com/in/sumeet-kobarne/" target="_blank" rel="noopener">LinkedIn ↗</a>
-                </div>
-                <div class="footer-info-item">
-                  <a href="https://github.com/sumeetdk16" target="_blank" rel="noopener">GitHub ↗</a>
-                </div>
-              </div>
-            </div>
-
-            <!-- Location -->
-            <div class="footer-col">
-              <h3>Location</h3>
-              <div class="footer-location">
-                <div class="footer-location-city">Pune, India</div>
-                <div class="footer-location-time" id="footer-time-projects">--:--:-- --<br/>Loading...</div>
-                <div class="footer-info-item" style="margin-top:8px;">
-                  <br/>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="footer-bottom">
-            <div class="footer-copyright">
-              ©2026 Sumeet Kobarne 
-            </div>
-            <a href="#main" class="footer-back-top">
-              <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 19V5M5 12l7-7 7 7"/>
-              </svg>
-              Back to top
-            </a>
-          </div>
-        </div>
-      </footer>
-
-      <!-- ASCII Wave -->
-      <div id="ascii-wave-container" aria-hidden="true"></div>
-
-    </main>
-  </div>
-  <script type="module" src="shader.js"></script>
-  <script defer src="cursor-trail.js"></script>
-  <!-- Inline time update for instant display -->
-  <script>
-    (function(){var n=new Date(),h=n.getHours(),m=n.getMinutes().toString().padStart(2,'0'),s=n.getSeconds().toString().padStart(2,'0'),a=h>=12?'PM':'AM',d=h%12||12,w=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],M=['January','February','March','April','May','June','July','August','September','October','November','December'],t=d+':'+m+':'+s+' '+a+'\n'+w[n.getDay()]+', '+M[n.getMonth()]+' '+n.getDate()+', '+n.getFullYear()+' (GMT +05:30)',e=document.getElementById('footer-time-projects');if(e)e.textContent=t;})();
-  </script>
-  <script defer src="footer-time.js"></script>
-  <script defer src="interactions.js"></script>
-  <script defer src="card-hover.js"></script>
-  <script defer src="focus-cards.js"></script>
-  <script defer src="ascii-wave.js"></script>
-  <script defer src="tubelight-nav.js"></script>
-  <script defer src="hamburger-overlay.js"></script>
-  <script defer src="theme-circle.js"></script>
-  <script src="rough-notation.js"></script>
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/png" href="avatar-favicon.png?v=3" />
+  <link rel="apple-touch-icon" href="avatar-favicon.png?v=3" />
   <script>
     (function () {
-      function init() {
-        var el = document.getElementById('proj-hl');
-        if (!el || typeof RoughNotation === 'undefined') return;
-        function makeAnn() {
-          var light = document.documentElement.dataset.theme === 'light';
-          return RoughNotation.annotate(el, {
-            type: 'underline',
-            color: light ? '#e05a00' : '#FF9800',
-            animationDuration: 700,
-            iterations: 1,
-            strokeWidth: 3,
-            padding: 2,
-            multiline: true
-          });
-        }
-        var ann = makeAnn();
-        var shown = false;
-        var showTimer = null;
-        var obs = new IntersectionObserver(function (entries) {
-          if (entries[0].isIntersecting && !shown) {
-            shown = true;
-            obs.disconnect();
-            /* Delay until the .r reveal transition (0.65 s) has settled so
-               RoughNotation measures the element at its final position. */
-            showTimer = setTimeout(function () { ann.show(); }, 750);
-          }
-        }, { threshold: 0.1 });
-        obs.observe(el);
-        new MutationObserver(function () {
-          clearTimeout(showTimer);
-          try { ann.remove(); } catch(e) {}
-          ann = makeAnn();
-          if (shown) showTimer = setTimeout(function () { ann.show(); }, 50);
-        }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-      }
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-      } else { init(); }
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+      } catch (e) {}
     })();
   </script>
-  <script>
-    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
-  </script>
-  <script defer src="/_vercel/speed-insights/script.js"></script>
-</body>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Geist+Mono:wght@400;500&family=Geist:wght@300..700&family=Instrument+Serif:ital@0;1&family=Inter:wght@500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
 
+  <!-- ───────────── Header ───────────── -->
+  <header class="site-header">
+    <nav aria-label="Primary">
+      <a href="/" class="home-link" aria-label="Home">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28.8" height="28.8">
+            <rect x="1" y="1" width="30" height="30" rx="8" fill="var(--text)" />
+            <text x="15.5" y="22" text-anchor="middle" font-family="Instrument Serif, serif" font-style="italic" font-size="19" fill="var(--bg)">sk</text>
+          </svg>
+        </span>
+      </a>
+    </nav>
+    <div class="header-tools">
+      <button type="button" class="utility" data-open-palette aria-label="Search (Ctrl / ⌘ K)" data-tip="Search  ⌘K">
+        <span class="utility-face">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </span>
+      </button>
+      <a class="utility github-link" href="https://github.com/sumeetdk16" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" data-tip="sumeetdk16">
+        <span class="github-face">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+          <span class="gh-stars" data-gh-stars>44</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" class="gh-star-ico"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+        </span>
+      </a>
+      <button type="button" class="utility" data-theme-toggle aria-label="Toggle theme" data-tip="Toggle theme">
+        <span class="utility-face">
+          <svg class="ico-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="ico-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Dotted gutters that light up near the cursor -->
+  <div class="frame-gutters" aria-hidden="true">
+    <div class="frame-gutters-inner">
+      <div class="gutter gutter-left"><div class="gutter-fade"><div class="dots"></div><div class="dots-lit"></div></div></div>
+      <div class="gutter gutter-right"><div class="gutter-fade"><div class="dots"></div><div class="dots-lit"></div></div></div>
+    </div>
+  </div>
+
+  <div class="site-frame">
+    <div class="site-surface">
+      <main id="main-content">
+        <section class="page-head">
+          <a href="/" class="back"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Back home</a>
+          <h1 class="heading-serif page-title" data-reveal data-y="14">Projects</h1>
+          <p class="page-sub" data-reveal data-y="14" data-delay="0.05">Products I've shipped, client builds and earlier experiments. Most of it is React, Next.js and Node.js.</p>
+        </section>
+        <section class="block" data-project-cards></section>
+        <footer class="site-footer">
+          <div class="footer-top" data-reveal data-y="16">
+            <p class="footer-hi">Want to build something <span class="caveat">together?</span></p>
+            <div class="footer-links">
+              <a href="mailto:kobarne21@gmail.com">kobarne21@gmail.com</a>
+              <a href="https://github.com/sumeetdk16" target="_blank" rel="noopener">GitHub</a>
+              <a href="https://www.linkedin.com/in/sumeet-kobarne/" target="_blank" rel="noopener">LinkedIn</a>
+            </div>
+          </div>
+          <div class="footer-meta-static mono">© <span data-year>2026</span> Sumeet Kobarne · Pune <span data-clock>--:--</span></div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Bottom blur fade -->
+  <div class="bottom-fade" aria-hidden="true"></div>
+  <div class="bottom-fade-sm" aria-hidden="true"></div>
+
+  <!-- Avatar cursor label -->
+  <div class="follow-pointer" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 16 16"><path d="M1 1l5.5 13.5 2-5.5 5.5-2z" fill="#1d9bf0" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
+    <span class="follow-label"></span>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Command palette -->
+  <div class="palette" hidden>
+    <div class="palette-backdrop" data-close-palette></div>
+    <div class="palette-panel" role="dialog" aria-modal="true" aria-label="Search">
+      <div class="palette-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" class="palette-input" placeholder="Search sections, projects, links…" autocomplete="off" spellcheck="false" />
+        <kbd>esc</kbd>
+      </div>
+      <ul class="palette-list" role="listbox"></ul>
+      <div class="palette-foot mono"><span>↑↓ navigate</span><span>↵ open</span><span>Ctrl / ⌘ K</span></div>
+    </div>
+  </div>
+
+  <div class="tooltip" role="tooltip"></div>
+
+  <!-- Shared decorative sprig -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="sprig" viewBox="0 0 200 200">
+      <path d="M18 186C60 150 96 110 120 62c10-20 18-36 30-50" fill="none" stroke="var(--sprig-stem)" stroke-width="2.4" stroke-linecap="round"/>
+      <g fill="var(--sprig-leaf)" stroke="var(--sprig-stem)" stroke-width="1.2">
+        <path d="M58 150c-6-20 2-38 20-44 4 20-4 36-20 44z"/>
+        <path d="M60 148c20 4 36-4 44-20-20-6-36 2-44 20z"/>
+        <path d="M92 108c-4-22 6-38 24-42 2 20-8 34-24 42z"/>
+        <path d="M94 106c20 2 34-8 40-24-20-4-34 6-40 24z"/>
+        <path d="M120 64c-2-18 8-32 22-36 2 16-6 28-22 36z"/>
+        <path d="M122 62c16 0 28-8 34-22-16-2-28 6-34 22z"/>
+        <path d="M146 18c4-8 12-12 20-10-2 8-10 12-20 10z"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <script src="main.js" defer></script>
+</body>
 </html>
