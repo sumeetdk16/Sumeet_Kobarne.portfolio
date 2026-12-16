@@ -414,32 +414,38 @@
   ].join('\n');
 
   /* ---------------------------------------------------------------- sound */
-  // Gravel under a rake, synthesised: a hiss of sand with sparse pebble clicks, looped and
-  // filtered. Loudness and brightness follow drag speed; silent the moment the rake stops.
+  // Gravel under a rake, synthesised: a soft hiss of sand with a few dull pebble rolls,
+  // on a seamless loop, filtered warm. Driven once per frame from a smoothed drag speed
+  // with gentle ramps only (never cancelled), so it swells and fades without clicks.
   // Honours the site's mute (localStorage "sound" = "off") and reduced motion.
   var Scrape = (function () {
-    var ctx = null, src = null, gain = null, bp = null, lp = null, lp2 = null, idle = 0, sm = 0;
+    var ctx = null, src = null, gain = null, lp = null, lp2 = null, idle = 0, sm = 0, base = 1;
     function allowed() {
       try { if (localStorage.getItem('sound') === 'off') return false; } catch (e) {}
       return !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
     function noise(c) {
-      var len = Math.floor(c.sampleRate * 2.4);
-      var b = c.createBuffer(1, len, c.sampleRate);
-      var d = b.getChannelData(0);
-      var rnd = rsgRandom(4242), gAmp = 0, gEnv = 0, gDecay = 0.99, lp1 = 0, lp2s = 0, g1 = 0;
-      for (var i = 0; i < len; i++) {
+      var sr = c.sampleRate, len = Math.floor(sr * 3), X = Math.floor(sr * 0.25);
+      var tmp = new Float32Array(len + X);
+      var rnd = rsgRandom(4242), gAmp = 0, gEnv = 0, gDecay = 0.99, l1 = 0, l2 = 0, g1 = 0, wob = 0;
+      for (var i = 0; i < tmp.length; i++) {
         var w = rnd() * 2 - 1;
-        lp1 += (w - lp1) * 0.18;                     // soft, rounded hiss of moving sand
-        lp2s += (lp1 - lp2s) * 0.3;
-        if (rnd() < 0.0007) { gAmp = 0.12 + rnd() * 0.25; gDecay = 0.985 + rnd() * 0.01; } // a pebble rolling over
-        gEnv += (gAmp - gEnv) * 0.08;                 // eased attack: no hard click
+        l1 += (w - l1) * 0.16;
+        l2 += (l1 - l2) * 0.28;                              // rounded hiss
+        wob += ((rnd() * 2 - 1) - wob) * 0.0004;             // slow unevenness, like grains shifting
+        if (rnd() < 0.0005) { gAmp = 0.08 + rnd() * 0.16; gDecay = 0.988 + rnd() * 0.008; }
+        gEnv += (gAmp - gEnv) * 0.05;
         gAmp *= gDecay;
-        g1 += ((rnd() * 2 - 1) * gEnv - g1) * 0.22;  // pebble sound is dull, not crisp
-        d[i] = lp2s * 1.1 + g1 * 0.8;
+        g1 += ((rnd() * 2 - 1) * gEnv - g1) * 0.18;          // dull pebble roll
+        tmp[i] = l2 * (1 + wob * 6) * 1.1 + g1 * 0.6;
       }
-      // Fade the seam so the loop doesn't tick.
-      for (var k = 0; k < 600; k++) { var t = k / 600; d[k] *= t; d[len - 1 - k] *= t; }
+      // Seamless loop: crossfade the extra tail into the head (equal power).
+      var b = c.createBuffer(1, len, sr), d = b.getChannelData(0);
+      for (var k = 0; k < len; k++) d[k] = tmp[k];
+      for (var j = 0; j < X; j++) {
+        var t = j / X;
+        d[j] = tmp[j] * Math.sin(t * Math.PI / 2) + tmp[len + j] * Math.cos(t * Math.PI / 2);
+      }
       return b;
     }
     function ensure() {
@@ -448,12 +454,12 @@
       src = ctx.createBufferSource();
       src.buffer = noise(ctx);
       src.loop = true;
-      var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 160;
-      bp = ctx.createBiquadFilter(); bp.type = 'peaking'; bp.frequency.value = 650; bp.Q.value = 0.7; bp.gain.value = 3; // warm body
-      lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; lp.Q.value = 0.5;
-      lp2 = ctx.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 2600; lp2.Q.value = 0.5;
+      var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 140; hp.Q.value = 0.5;
+      var body = ctx.createBiquadFilter(); body.type = 'peaking'; body.frequency.value = 600; body.Q.value = 0.6; body.gain.value = 3;
+      lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1000; lp.Q.value = 0.4;
+      lp2 = ctx.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 2000; lp2.Q.value = 0.4;
       gain = ctx.createGain(); gain.gain.value = 0;
-      src.connect(hp); hp.connect(bp); bp.connect(lp); lp.connect(lp2); lp2.connect(gain); gain.connect(ctx.destination);
+      src.connect(hp); hp.connect(body); body.connect(lp); lp.connect(lp2); lp2.connect(gain); gain.connect(ctx.destination);
       src.start();
       return true;
     }
@@ -462,28 +468,26 @@
         if (!allowed() || !ensure()) return;
         clearTimeout(idle);
         sm = 0;
-        src.playbackRate.setValueAtTime(0.85 + Math.random() * 0.12, ctx.currentTime);
+        base = 0.9 + Math.random() * 0.1;
       },
-      // speed: CSS px per second
-      move: function (speed) {
-        if (!ctx || !allowed()) return;
+      // Called every frame while dragging. speed: CSS px per second; dt: ms since last frame.
+      update: function (speed, dt) {
+        if (!ctx || !gain) return;
+        if (!allowed()) { gain.gain.setTargetAtTime(0, ctx.currentTime, 0.1); return; }
+        var target = Math.min(1, speed / 1000);
+        sm += (target - sm) * (1 - Math.exp(-dt / (target > sm ? 90 : 160)));   // swell a bit faster than it fades
         var t = ctx.currentTime;
-        sm += (Math.min(1, speed / 1100) - sm) * 0.25;  // smoothed speed: no jumps on jerky drags
-        var k = sm;
-        var g = gain.gain;
-        g.cancelScheduledValues(t);
-        g.setTargetAtTime(0.02 + 0.11 * Math.sqrt(k), t, 0.08);
-        g.setTargetAtTime(0, t + 0.12, 0.14);          // eases away unless the rake keeps moving
-        lp.frequency.setTargetAtTime(1100 + 1300 * k, t, 0.12);
-        lp2.frequency.setTargetAtTime(2000 + 1600 * k, t, 0.12);
+        gain.gain.setTargetAtTime(0.11 * Math.sqrt(sm), t, 0.06);
+        lp.frequency.setTargetAtTime(900 + 1200 * sm, t, 0.1);
+        lp2.frequency.setTargetAtTime(1800 + 1500 * sm, t, 0.1);
+        src.playbackRate.setTargetAtTime(base * (0.92 + 0.14 * sm), t, 0.15);
       },
       stop: function () {
-        if (!ctx) return;
-        var t = ctx.currentTime;
-        gain.gain.cancelScheduledValues(t);
-        gain.gain.setTargetAtTime(0, t, 0.12);
+        if (!ctx || !gain) return;
+        gain.gain.setTargetAtTime(0, ctx.currentTime, 0.14);
+        sm = 0;
         clearTimeout(idle);
-        idle = setTimeout(function () { if (ctx && ctx.state === 'running') ctx.suspend(); }, 1200);
+        idle = setTimeout(function () { if (ctx && ctx.state === 'running') ctx.suspend(); }, 1500);
       }
     };
   })();
@@ -651,10 +655,10 @@
       setUniforms();
       if (!rk.placed) {
         rk.placed = true;
-        rk.x = W * 0.66; rk.y = Hh * 0.42;
+        rk.x = rk.tx = W * 0.66; rk.y = rk.ty = Hh * 0.42;
         rk.dx = 0.94; rk.dy = -0.34;
       } else {
-        rk.x = Math.min(W - 10, rk.x); rk.y = Math.min(Hh - 10, rk.y);
+        rk.x = rk.tx = Math.min(W - 10, rk.x); rk.y = rk.ty = Math.min(Hh - 10, rk.y);
       }
       built = true;
       full = true;
@@ -677,7 +681,7 @@
     // Rake state
     // The rake always stays in the garden: resting where it was left, raised to follow the
     // pointer, lowered into the gravel only while dragging.
-    var rk = { x: 0, y: 0, dx: 1, dy: 0, vis: 1, visT: 1, lift: 0.2, press: 0, down: false, hover: false, placed: false, lastX: 0, lastY: 0, pid: null, tx: 0, ty: 0, pending: false };
+    var rk = { x: 0, y: 0, vx: 0, vy: 0, dx: 1, dy: 0, vis: 1, visT: 1, lift: 0.2, press: 0, down: false, hover: false, placed: false, lastX: 0, lastY: 0, pid: null, tx: 0, ty: 0 };
     function restLift() { return rk.down ? 0 : (rk.hover ? 1 : 0.2); }
 
     // Drags the pressed rake from its last point to (tx, ty), stamping fresh furrows as it goes.
@@ -685,20 +689,33 @@
       var sx = tx - rk.lastX, sy = ty - rk.lastY;
       var dist = Math.hypot(sx, sy);
       if (dist < 0.5) return;
-      var step = Math.max(cell, groove * 0.22);
-      var nst = Math.ceil(dist / step);
       var ux = sx / dist, uy = sy / dist;
-      var turn = Math.min(1, step / (groove * 1.4));
+      // Don't touch the gravel until the stroke has a direction; then start square to it,
+      // so a stroke never begins with the head swinging round from its resting angle.
+      if (!rk.started) {
+        if (dist < groove * 0.4) return;
+        rk.started = true;
+        rk.dx = ux; rk.dy = uy;
+      }
+      var step = Math.max(cell, groove * 0.2);
+      var nst = Math.ceil(dist / step);
+      var turn = Math.min(1, step / (groove * 0.4));
       var along = dist / nst;
       var R = (groove * tines) / 2 + groove * 0.5 + along;
+      var halfW = (groove * tines) / 2 + groove * 0.5;
       for (var k = 1; k <= nst; k++) {
         var t = k / nst;
         var cx = rk.lastX + sx * t, cy = rk.lastY + sy * t;
         var ndx = rk.dx + (ux - rk.dx) * turn, ndy = rk.dy + (uy - rk.dy) * turn;
         var nl = Math.hypot(ndx, ndy) || 1;
-        rk.dx = ndx / nl; rk.dy = ndy / nl;
+        ndx /= nl; ndy /= nl;
+        // On a turn the outer end of the head sweeps farther than its centre: lengthen the
+        // stamp to match, so the outside of a curve has no unraked slivers.
+        var dth = Math.acos(Math.max(-1, Math.min(1, ndx * rk.dx + ndy * rk.dy)));
+        rk.dx = ndx; rk.dy = ndy;
+        var len = along + halfW * dth;
         rk.press = Math.min(1, rk.press + along / (groove * 2));
-        touch(rsgStamp(F, gw, gh, cell, cx, cy, rk.dx, rk.dy, along, groove, tines, depth, rk.press), cx, cy, R);
+        touch(rsgStamp(F, gw, gh, cell, cx, cy, rk.dx, rk.dy, len, groove, tines, depth, rk.press), cx, cy, R + halfW * dth);
       }
       rk.lastX = tx; rk.lastY = ty;
     }
@@ -738,25 +755,50 @@
 
     // Render loop: runs only while something moves, then holds the frame.
     var raf = 0;
-    function request() { if (!raf) raf = requestAnimationFrame(tick); }
-    function tick() {
+    function request() { if (!raf) { if (!rk.down && !rk.hover) lastTick = 0; raf = requestAnimationFrame(tick); } }
+    var lastTick = 0;
+    function tick(now) {
       raf = 0;
       if (!built) return;
-      if (rk.pending) {
-        rk.pending = false;
-        var now = performance.now();
-        var moved = Math.hypot(rk.tx - rk.lastX, rk.ty - rk.lastY);
-        var dt = Math.max(8, now - (rk.lastT || now - 16));
-        rk.lastT = now;
-        rakeTo(rk.tx, rk.ty); rk.x = rk.tx; rk.y = rk.ty;
-        if (moved > 0.5) Scrape.move((moved / dt) * 1000);
-      }
+      var dt = lastTick ? Math.max(4, Math.min(50, now - lastTick)) : 16;
+      lastTick = now;
       var more = false;
+      // The rake glides after the pointer (frame-rate independent easing), so a jerky
+      // mouse still draws clean curves and the rake never jumps.
+      var gap = Math.hypot(rk.tx - rk.x, rk.ty - rk.y);
+      var moved = 0;
+      if (rk.down || rk.hover) {
+        if (gap > 0.25 || Math.hypot(rk.vx, rk.vy) > 4) {
+          // Critically damped spring: velocity stays continuous, so the path has no kinks
+          // and every turn is a curve the rake head can follow square-on.
+          var w = rk.down ? 17 : 22, nx = rk.x, ny = rk.y;
+          for (var ss = 0; ss < dt; ss += 4) {
+            var h = Math.min(4, dt - ss) / 1000;
+            rk.vx += (w * w * (rk.tx - nx) - 2 * w * rk.vx) * h;
+            rk.vy += (w * w * (rk.ty - ny) - 2 * w * rk.vy) * h;
+            nx += rk.vx * h; ny += rk.vy * h;
+          }
+          moved = Math.hypot(nx - rk.x, ny - rk.y);
+          if (rk.down && rk.started) {
+            rakeTo(nx, ny);
+          } else if (moved > 0.05) {
+            if (rk.down) rakeTo(nx, ny);
+            // Raised: turn the head toward the direction of travel, gently.
+            var k = 1 - Math.exp(-moved / 45);
+            var ndx = rk.dx + ((nx - rk.x) / moved - rk.dx) * k, ndy = rk.dy + ((ny - rk.y) / moved - rk.dy) * k;
+            var nl = Math.hypot(ndx, ndy) || 1;
+            rk.dx = ndx / nl; rk.dy = ndy / nl;
+          }
+          rk.x = nx; rk.y = ny;
+          more = true;
+        }
+      }
+      if (rk.down) { Scrape.update((moved / dt) * 1000, dt); more = true; }
       var dv = rk.visT - rk.vis;
-      if (Math.abs(dv) > 0.01) { rk.vis += dv * 0.25; more = true; } else rk.vis = rk.visT;
+      if (Math.abs(dv) > 0.01) { rk.vis += dv * (1 - Math.exp(-dt / 60)); more = true; } else rk.vis = rk.visT;
       var lt = restLift();
       var dl = lt - rk.lift;
-      if (Math.abs(dl) > 0.01) { rk.lift += dl * 0.3; more = true; } else rk.lift = lt;
+      if (Math.abs(dl) > 0.005) { rk.lift += dl * (1 - Math.exp(-dt / 70)); more = true; } else rk.lift = lt;
       relight();
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.useProgram(S.prog);
@@ -779,16 +821,18 @@
       });
       root.addEventListener('pointerleave', function () {
         if (rk.down) return;
-        rk.hover = false; request();
+        rk.hover = false; rk.tx = rk.x; rk.ty = rk.y; rk.vx = rk.vy = 0; request();
       });
       root.addEventListener('pointerdown', function (ev) {
         if (ev.button !== 0 || !built) return;
         var p = local(ev);
-        rk.down = true; rk.pid = ev.pointerId; rk.press = 0; rk.pending = false;
-        rk.x = rk.lastX = rk.tx = p[0]; rk.y = rk.lastY = rk.ty = p[1];
+        rk.down = true; rk.pid = ev.pointerId; rk.press = 0; rk.started = false;
+        // Lower the rake where it is (it's already gliding after the pointer), then follow.
+        if (!rk.hover) { rk.x = p[0]; rk.y = p[1]; rk.vx = rk.vy = 0; }
+        rk.lastX = rk.x; rk.lastY = rk.y;
+        rk.tx = p[0]; rk.ty = p[1];
         rk.visT = 1;
         root.classList.add('rsg-down');
-        rk.lastT = 0;
         Scrape.start();
         root.dispatchEvent(new CustomEvent('sandgarden:rake', { bubbles: true }));
         try { root.setPointerCapture(ev.pointerId); } catch (e) {}
@@ -799,31 +843,21 @@
         var p = local(ev);
         if (rk.down) {
           if (ev.pointerId !== rk.pid) return;
-          rk.tx = p[0]; rk.ty = p[1]; rk.pending = true;
         } else {
           if (ev.pointerType === 'touch') return;
-          // Hovering: the raised rake follows the pointer and turns toward its motion; no gravel moves.
-          rk.hover = true;
-          var mx = p[0] - rk.x, my = p[1] - rk.y, ml = Math.hypot(mx, my);
-          if (ml > 1) {
-            var k = Math.min(1, ml / 60) * 0.5;
-            var ndx = rk.dx + (mx / ml - rk.dx) * k, ndy = rk.dy + (my / ml - rk.dy) * k;
-            var nl = Math.hypot(ndx, ndy) || 1;
-            rk.dx = ndx / nl; rk.dy = ndy / nl;
-          }
-          rk.x = p[0]; rk.y = p[1];
+          rk.hover = true;   // raised: the rake follows, no gravel moves
         }
+        rk.tx = p[0]; rk.ty = p[1];
         request();
       });
       function release(ev, keep) {
         if (!rk.down || ev.pointerId !== rk.pid) return;
-        if (rk.pending) { rk.pending = false; rakeTo(rk.tx, rk.ty); rk.x = rk.tx; rk.y = rk.ty; }
         rk.down = false;
-        if (keep && rk.press > 0.3) {
+        if (keep && rk.started && rk.press > 0.3) {
           touch(rsgBerm(F, gw, gh, cell, rk.lastX, rk.lastY, rk.dx, rk.dy, groove, tines, depth), rk.lastX, rk.lastY, (groove * tines) / 2 + groove * 1.6);
         }
         rk.press = 0;
-        if (ev.pointerType === 'touch') rk.hover = false;
+        if (ev.pointerType === 'touch') { rk.hover = false; rk.tx = rk.x; rk.ty = rk.y; rk.vx = rk.vy = 0; }
         root.classList.remove('rsg-down');
         Scrape.stop();
         request();
