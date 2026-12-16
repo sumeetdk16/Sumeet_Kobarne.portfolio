@@ -39,7 +39,7 @@
           tags: ['JavaScript', 'Chrome MV3', 'Groq API', 'Storage API'],
         },
         {
-          name: 'Ollama AI Agent', url: 'https://github.com/sumeetdk16/python-ai-agent-ollama',
+          name: 'AI Agent', url: 'https://github.com/sumeetdk16/python-ai-agent-ollama',
           desc: 'A personal AI assistant with tools, running locally.',
           long: 'A personal AI agent written in Python that runs on a local Ollama model, with a small tool layer and a knowledge base.',
           points: ['Local-first: runs fully on your own machine through Ollama.'],
@@ -89,17 +89,18 @@
     'CrackAlgo': { status: 'live', sub: 'DSA Sheet Tracker & Coding Profile Dashboard', shot: 'crackalgo', home: true },
     'Slipstream': { status: 'live', sub: 'Carry AI chats across ChatGPT, Claude & Gemini', shot: 'slipstream', home: true },
     'Monetra': { status: 'live', sub: 'Food & Shopping Spends in One Dashboard', shot: 'monetra', home: true },
-    'Ollama AI Agent': { status: 'building', sub: 'Local-first Python AI Assistant', art: 'terminal' },
+    'AI Agent': { status: 'building', sub: 'Local-first Python AI Assistant', art: 'terminal' },
     'PK Solar Power': { status: 'live', sub: 'Rooftop Solar Installer · Client Website', shot: 'pksolar', freelance: true },
     'Veloce Studio': { status: 'live', sub: 'Web Design & Development Agency', shot: 'veloce', freelance: true },
     'Whitfield Dental': { status: 'live', sub: 'Dental Clinic Website', shot: 'whitfield' },
     'Diamond D Pools': { status: 'live', sub: 'Pool Service Business Website', shot: 'diamondd' },
   };
+  const GROQ_URL = 'https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@latest/icons/groq.svg';
   const STACK_ICON = {
     'Next.js': ['nextdotjs', '000000', 1], 'React': ['react', '61DAFB'], 'Vercel': ['vercel', '000000', 1], 'JavaScript': ['javascript', 'F7DF1E'],
     'Chrome Extension': ['googlechrome', '4285F4'], 'Chrome MV3': ['googlechrome', '4285F4'], 'Python': ['python', '3776AB'], 'Ollama': ['ollama', '000000', 1],
     'Node.js': ['nodedotjs', '5FA04E'], 'GSAP': ['greensock', '0AE448'], 'Three.js': ['threedotjs', '000000', 1], 'Supabase': ['supabase', '3FCF8E'], 'HTML': ['html5', 'E34F26'], 'CSS': ['css', '663399'], 'C++': ['cplusplus', '00599C'],
-    'REST APIs': 'api', 'Groq API': 'spark', 'LLM': 'spark', 'AI': 'spark', 'Storage API': 'db', 'Graph Analytics': 'api', 'UI/UX': 'code', 'Deployment': ['vercel', '000000', 1], 'DSA': 'code',
+    'REST APIs': ['swagger', '85EA2D'], 'Groq API': ['@groq', '000000', 1], 'LLM': ['@groq', '000000', 1], 'AI': ['@groq', '000000', 1], 'Storage API': 'db', 'Graph Analytics': 'api', 'UI/UX': 'code', 'Deployment': ['vercel', '000000', 1], 'DSA': 'code',
   };
   const ART = {
     graph: '<svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M30 28 60 18l32 14-8 34-34 10-22-24zM60 18l-10 58M30 28l54 38M92 32 28 52" stroke-opacity=".55"/><g fill="var(--bg)"><circle cx="30" cy="28" r="7"/><circle cx="60" cy="18" r="5"/><circle cx="92" cy="32" r="9"/><circle cx="84" cy="66" r="6"/><circle cx="50" cy="76" r="5"/><circle cx="28" cy="52" r="6"/></g><circle cx="92" cy="32" r="3.5" fill="#ef4444" stroke="none"/><path d="M8 84h104" stroke-dasharray="2 4" stroke-opacity=".4"/></svg>',
@@ -130,19 +131,19 @@
     { n: 'Tailwind CSS', c: 'Frontend', s: 'tailwindcss', b: '#06B6D4' },
     { n: 'Node.js', c: 'Backend', s: 'nodedotjs', b: '#5FA04E' },
     { n: 'Express', c: 'Backend', s: 'express', b: '#68A063', mono: true },
-    { n: 'REST APIs', c: 'Backend', i: 'api', b: '#0EA5E9' },
+    { n: 'REST APIs', c: 'Backend', s: 'swagger', b: '#85EA2D' },
     { n: 'MongoDB', c: 'Databases', s: 'mongodb', b: '#47A248' },
     { n: 'MySQL', c: 'Databases', s: 'mysql', b: '#4479A1' },
-    { n: 'SQL', c: 'Databases', i: 'db', b: '#336791' },
+    { n: 'SQL', c: 'Databases', s: 'postgresql', b: '#336791' },
     { n: 'Git & GitHub', c: 'Tools', s: 'git', b: '#F05032' },
-    { n: 'VS Code', c: 'Tools', i: 'code', b: '#007ACC' },
+    { n: 'VS Code', c: 'Tools', u: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg', b: '#007ACC' },
     { n: 'Postman', c: 'Tools', s: 'postman', b: '#FF6C37' },
     { n: 'Vercel', c: 'Tools', s: 'vercel', b: '#737373', mono: true },
     { n: 'Chrome Extensions', c: 'Tools', s: 'googlechrome', b: '#4285F4' },
-    { n: 'Groq / LLM APIs', c: 'AI', i: 'spark', b: '#F55036' },
+    { n: 'Groq / LLM APIs', c: 'AI', u: 'https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@latest/icons/groq.svg', mono: true, b: '#F55036' },
     { n: 'Ollama', c: 'AI', s: 'ollama', b: '#737373', mono: true },
-    { n: 'Automated Testing', c: 'Tools', i: 'test', b: '#10B981' },
-    { n: 'Agile', c: 'Tools', i: 'agile', b: '#8B5CF6' },
+    { n: 'Automated Testing', c: 'Tools', s: 'selenium', b: '#43B02A' },
+    { n: 'Agile', c: 'Tools', s: 'jira', b: '#0052CC' },
   ];
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -298,7 +299,7 @@
       if (seen.has(key)) return;
       seen.add(key);
       const html = Array.isArray(ic)
-        ? `<img ${ic[2] ? 'class="mono-ico"' : ''} src="https://cdn.simpleicons.org/${ic[0]}/${ic[1]}" alt="" width="18" height="18" loading="lazy" />`
+        ? `<img ${ic[2] ? 'class="mono-ico"' : ''} src="${ic[0][0] === '@' ? GROQ_URL : `https://cdn.simpleicons.org/${ic[0]}/${ic[1]}`}" alt="" width="18" height="18" loading="lazy" />`
         : ICONS[ic];
       icons.push(`<span data-tip="${esc(t)}">${html}</span>`);
     });
@@ -364,8 +365,8 @@
     const grid = $('.tech-grid');
     if (!grid) return;
     grid.innerHTML = TECH.map((t, i) => {
-      const ico = t.s
-        ? `<img src="https://cdn.simpleicons.org/${t.s}/${t.mono ? '000000' : t.b.slice(1)}" alt="" width="16" height="16" loading="lazy" ${t.mono ? 'class="mono-ico"' : ''} />`
+      const ico = (t.s || t.u)
+        ? `<img src="${t.u || `https://cdn.simpleicons.org/${t.s}/${t.mono ? '000000' : t.b.slice(1)}`}" alt="" width="16" height="16" loading="lazy" ${t.mono ? 'class="mono-ico"' : ''} />`
         : ICONS[t.i];
       return `<div class="tech-cell" data-reveal data-y="14" data-delay="${Math.min(i * 0.015, 0.4)}" data-cat="${esc(t.c)}"><div class="tech-pill" style="--brand:${t.b}" data-i="${i}"><span class="ti">${ico}</span><span>${esc(t.n)}</span></div></div>`;
     }).join('');
@@ -763,6 +764,36 @@
     });
   }
 
+  function initAvatarQuotes() {
+    const av = $('[data-avatar-quotes]');
+    if (!av) return;
+    const box = $('.av-quote', av), txt = $('.av-text', av);
+    const quotes = [
+      ['i was created to create.', '#111', '#fff'],
+      ['i turn ideas into shipped products.', '#fff', '#111'],
+      ['always building something.', '#111', '#fff'],
+      ['code, coffee, repeat.', '#fff', '#111'],
+      ['small details, big difference.', '#111', '#fff']
+    ];
+    let i = -1;
+    const show = () => {
+      i = (i + 1) % quotes.length;
+      txt.textContent = quotes[i][0];
+      box.style.setProperty('--av-bg', quotes[i][1]);
+      box.style.setProperty('--av-fg', quotes[i][2]);
+      box.classList.add('on');
+    };
+    const hide = () => box.classList.remove('on');
+    if (finePointer.matches) {
+      av.addEventListener('pointerenter', show);
+      av.addEventListener('pointerleave', hide);
+    } else {
+      av.addEventListener('click', () => (box.classList.contains('on') ? hide() : show()));
+    }
+    av.addEventListener('focus', show);
+    av.addEventListener('blur', hide);
+  }
+
   const onVisible = (el, cb) => new IntersectionObserver((e) => cb(e[0].isIntersecting)).observe(el);
 
   /* ───────────────────────── Visitor counter ("Say hi to +N peeps") ───────────────────────── */
@@ -913,7 +944,7 @@
       { g: 'Pages', l: 'Home', ico: I.home, href: isHome ? '#home' : '/' },
       { g: 'Pages', l: 'All projects', ico: I.box, href: 'projects.html' },
       { g: 'Pages', l: 'Resume', sub: 'PDF', ico: I.file, href: 'resume.pdf', ext: true },
-      ...[['Projects', 'projects'], ['Tech stack', 'tech-stack'], ['Experience', 'experience'], ['Freelance work', 'freelance'], ['Education', 'education'], ['Problem solving', 'problem-solving'], ['GitHub activity', 'github-activity'], ['Certifications', 'learning']]
+      ...[['Projects', 'projects'], ['Tech stack', 'tech-stack'], ['Experience', 'experience'], ['Freelance work', 'freelance'], ['Education', 'education'], ['Problem solving', 'problem-solving'], ['GitHub activity', 'github-activity']]
         .map(([l, id]) => ({ g: 'Info', l, ico: I.hash, href: sec(id) })),
       ...ALL_PROJECTS().filter((p) => p.url).map((p) => ({ g: 'Open source', l: p.name, sub: p.desc, ico: I.box, href: p.url, ext: true })),
       { g: 'Elsewhere', l: 'GitHub', sub: GH_USER, ico: I.link, href: 'https://github.com/' + GH_USER, ext: true },
@@ -1182,6 +1213,7 @@
   initActivity();
   bindTips();
   initFollowPointer();
+  initAvatarQuotes();
   initVisitors();
   initCmdbar();
   initSoundToggle();
