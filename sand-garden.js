@@ -413,6 +413,81 @@
     '}'
   ].join('\n');
 
+  /* ---------------------------------------------------------------- sound */
+  // Gravel under a rake, synthesised: a hiss of sand with sparse pebble clicks, looped and
+  // filtered. Loudness and brightness follow drag speed; silent the moment the rake stops.
+  // Honours the site's mute (localStorage "sound" = "off") and reduced motion.
+  var Scrape = (function () {
+    var ctx = null, src = null, gain = null, bp = null, lp = null, lp2 = null, idle = 0, sm = 0;
+    function allowed() {
+      try { if (localStorage.getItem('sound') === 'off') return false; } catch (e) {}
+      return !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+    function noise(c) {
+      var len = Math.floor(c.sampleRate * 2.4);
+      var b = c.createBuffer(1, len, c.sampleRate);
+      var d = b.getChannelData(0);
+      var rnd = rsgRandom(4242), gAmp = 0, gEnv = 0, gDecay = 0.99, lp1 = 0, lp2s = 0, g1 = 0;
+      for (var i = 0; i < len; i++) {
+        var w = rnd() * 2 - 1;
+        lp1 += (w - lp1) * 0.18;                     // soft, rounded hiss of moving sand
+        lp2s += (lp1 - lp2s) * 0.3;
+        if (rnd() < 0.0007) { gAmp = 0.12 + rnd() * 0.25; gDecay = 0.985 + rnd() * 0.01; } // a pebble rolling over
+        gEnv += (gAmp - gEnv) * 0.08;                 // eased attack: no hard click
+        gAmp *= gDecay;
+        g1 += ((rnd() * 2 - 1) * gEnv - g1) * 0.22;  // pebble sound is dull, not crisp
+        d[i] = lp2s * 1.1 + g1 * 0.8;
+      }
+      // Fade the seam so the loop doesn't tick.
+      for (var k = 0; k < 600; k++) { var t = k / 600; d[k] *= t; d[len - 1 - k] *= t; }
+      return b;
+    }
+    function ensure() {
+      if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return true; }
+      try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return false; }
+      src = ctx.createBufferSource();
+      src.buffer = noise(ctx);
+      src.loop = true;
+      var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 160;
+      bp = ctx.createBiquadFilter(); bp.type = 'peaking'; bp.frequency.value = 650; bp.Q.value = 0.7; bp.gain.value = 3; // warm body
+      lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; lp.Q.value = 0.5;
+      lp2 = ctx.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 2600; lp2.Q.value = 0.5;
+      gain = ctx.createGain(); gain.gain.value = 0;
+      src.connect(hp); hp.connect(bp); bp.connect(lp); lp.connect(lp2); lp2.connect(gain); gain.connect(ctx.destination);
+      src.start();
+      return true;
+    }
+    return {
+      start: function () {
+        if (!allowed() || !ensure()) return;
+        clearTimeout(idle);
+        sm = 0;
+        src.playbackRate.setValueAtTime(0.85 + Math.random() * 0.12, ctx.currentTime);
+      },
+      // speed: CSS px per second
+      move: function (speed) {
+        if (!ctx || !allowed()) return;
+        var t = ctx.currentTime;
+        sm += (Math.min(1, speed / 1100) - sm) * 0.25;  // smoothed speed: no jumps on jerky drags
+        var k = sm;
+        var g = gain.gain;
+        g.cancelScheduledValues(t);
+        g.setTargetAtTime(0.02 + 0.11 * Math.sqrt(k), t, 0.08);
+        g.setTargetAtTime(0, t + 0.12, 0.14);          // eases away unless the rake keeps moving
+        lp.frequency.setTargetAtTime(1100 + 1300 * k, t, 0.12);
+        lp2.frequency.setTargetAtTime(2000 + 1600 * k, t, 0.12);
+      },
+      stop: function () {
+        if (!ctx) return;
+        var t = ctx.currentTime;
+        gain.gain.cancelScheduledValues(t);
+        gain.gain.setTargetAtTime(0, t, 0.12);
+        clearTimeout(idle);
+        idle = setTimeout(function () { if (ctx && ctx.state === 'running') ctx.suspend(); }, 1200);
+      }
+    };
+  })();
+
   /* ---------------------------------------------------------------- mount */
 
   var cssDone = false;
@@ -667,7 +742,15 @@
     function tick() {
       raf = 0;
       if (!built) return;
-      if (rk.pending) { rk.pending = false; rakeTo(rk.tx, rk.ty); rk.x = rk.tx; rk.y = rk.ty; }
+      if (rk.pending) {
+        rk.pending = false;
+        var now = performance.now();
+        var moved = Math.hypot(rk.tx - rk.lastX, rk.ty - rk.lastY);
+        var dt = Math.max(8, now - (rk.lastT || now - 16));
+        rk.lastT = now;
+        rakeTo(rk.tx, rk.ty); rk.x = rk.tx; rk.y = rk.ty;
+        if (moved > 0.5) Scrape.move((moved / dt) * 1000);
+      }
       var more = false;
       var dv = rk.visT - rk.vis;
       if (Math.abs(dv) > 0.01) { rk.vis += dv * 0.25; more = true; } else rk.vis = rk.visT;
@@ -705,6 +788,8 @@
         rk.x = rk.lastX = rk.tx = p[0]; rk.y = rk.lastY = rk.ty = p[1];
         rk.visT = 1;
         root.classList.add('rsg-down');
+        rk.lastT = 0;
+        Scrape.start();
         root.dispatchEvent(new CustomEvent('sandgarden:rake', { bubbles: true }));
         try { root.setPointerCapture(ev.pointerId); } catch (e) {}
         request();
@@ -740,6 +825,7 @@
         rk.press = 0;
         if (ev.pointerType === 'touch') rk.hover = false;
         root.classList.remove('rsg-down');
+        Scrape.stop();
         request();
       }
       root.addEventListener('pointerup', function (ev) { release(ev, true); });

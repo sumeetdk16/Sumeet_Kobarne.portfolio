@@ -40,6 +40,71 @@
     onRipple: null
   };
 
+  /* Water sound for a tap on the pond: a soft rising bubble "bloop", a muffled splash and
+     sometimes a smaller second bubble. Synthesised, no files. Panned to where the tap
+     landed. Silent when the site is muted (localStorage "sound" = "off") or under
+     reduced motion. */
+  var PondSound = (function () {
+    var ctx = null, out = null, last = 0;
+    function allowed() {
+      try { if (localStorage.getItem('sound') === 'off') return false; } catch (e) {}
+      return !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+    function ensure() {
+      if (!ctx) {
+        try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return false; }
+        out = ctx.createBiquadFilter();            // keep the whole thing round, nothing sharp
+        out.type = 'lowpass'; out.frequency.value = 2400; out.Q.value = 0.4;
+        out.connect(ctx.destination);
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      return true;
+    }
+    function bubble(t, f0, rise, dur, vol, dest) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(f0 * rise, t + dur * 0.7);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(dest);
+      o.start(t); o.stop(t + dur + 0.03);
+    }
+    function splash(t, vol, dest) {
+      var len = Math.floor(ctx.sampleRate * 0.16);
+      var b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0), lp = 0;
+      for (var i = 0; i < len; i++) { lp += ((Math.random() * 2 - 1) - lp) * 0.25; d[i] = lp * Math.pow(1 - i / len, 3); }
+      var src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+      src.buffer = b;
+      bp.type = 'bandpass'; bp.frequency.value = 900 + Math.random() * 400; bp.Q.value = 0.9;
+      g.gain.value = vol;
+      src.connect(bp); bp.connect(g); g.connect(dest);
+      src.start(t);
+    }
+    return {
+      // x: 0–1 across the pond, strength: 0–1
+      plop: function (x, strength) {
+        if (!allowed() || !ensure()) return;
+        var t = ctx.currentTime;
+        if (t - last < 0.05) return;               // rapid taps don't stack into a buzz
+        last = t;
+        var s = strength == null ? 1 : strength;
+        var dest = out;
+        if (ctx.createStereoPanner) {
+          var pan = ctx.createStereoPanner();
+          pan.pan.value = Math.max(-0.6, Math.min(0.6, (x - 0.5) * 1.2));
+          pan.connect(out);
+          dest = pan;
+        }
+        var f0 = 380 + Math.random() * 220;
+        bubble(t, f0, 2.1 + Math.random() * 0.5, 0.17, 0.11 * s, dest);
+        splash(t, 0.05 * s, dest);
+        if (Math.random() < 0.55) bubble(t + 0.06 + Math.random() * 0.05, f0 * (1.5 + Math.random() * 0.4), 1.8, 0.09, 0.04 * s, dest);
+      }
+    };
+  })();
+
   function mulberry(seed) {
     var a = (seed | 0) + 0x6d2b79f5;
     return function () {
@@ -400,7 +465,7 @@
           if (d < 190 * U) { f.fear = 0.9 + 0.5 * (1 - d / (190 * U)); f.away = Math.atan2(dy, dx) + Math.sin(i * 7.3) * 0.5; }
         });
       }
-      if (user) touched = true;
+      if (user) { touched = true; PondSound.plop(W > 0 ? clamp(x / W, 0, 1) : 0.5, Math.min(1, s)); }
       if (user && W > 0 && live.onRipple) live.onRipple({ x: clamp(x / W, 0, 1), y: clamp(y / H, 0, 1) });
       kick();
     }
