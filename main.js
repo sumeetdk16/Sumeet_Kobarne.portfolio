@@ -39,13 +39,6 @@
           tags: ['JavaScript', 'Chrome MV3', 'Groq API', 'Storage API'],
         },
         {
-          name: 'Criminal Network Analysis', url: 'https://github.com/sumeetdk16/criminal-network-analysis',
-          desc: 'SIH 2026 — AI decision support for investigators.',
-          long: 'Built for Smart India Hackathon 2026 (PS 26189): ingests fragmented multi-source crime data, resolves records into single identities, builds a relationship graph, ranks influence and flags suspicious patterns — citing the source record behind every claim.',
-          points: ['Entity resolution, graph analytics and pattern detection on fully synthetic data.', 'One-command setup with no database or model downloads.'],
-          tags: ['Python', 'Graph Analytics', 'AI'],
-        },
-        {
           name: 'Ollama AI Agent', url: 'https://github.com/sumeetdk16/python-ai-agent-ollama',
           desc: 'A personal AI assistant with tools, running locally.',
           long: 'A personal AI agent written in Python that runs on a local Ollama model, with a small tool layer and a knowledge base.',
@@ -63,13 +56,6 @@
           long: 'A full-stack business website for a rooftop solar installer serving Bhusawal, Jalgaon, Pune, Nashik and more: city landing pages, a quote form, subsidy info and gallery, with UI design, backend logic and production deployment.',
           points: ['Delivered end to end as a solo developer, from requirements brief to production release.'],
           tags: ['React', 'Node.js', 'UI/UX', 'Deployment'],
-        },
-        {
-          name: 'FrameVerse', url: null, badge: 'client',
-          desc: 'Full-stack e-commerce and product platform.',
-          long: 'Built through Veloce Studios: a full-stack e-commerce / product platform where I owned the frontend, backend and deployment.',
-          points: ['Delivered end to end as a solo developer.'],
-          tags: ['React', 'Node.js', 'JavaScript'],
         },
         {
           name: 'Whitfield Dental', url: 'https://whitfield-dental.vercel.app',
@@ -96,13 +82,6 @@
       points: ['Built and deployed as a solo developer.'],
       tags: ['Next.js', 'React', 'GSAP', 'Three.js', 'Supabase'],
     },
-    {
-      name: 'DSA Practice', url: 'https://github.com/sumeetdk16/DSA-PRACTICE',
-      desc: 'Daily DSA solutions in C++.',
-      long: 'Daily solutions to data structures and algorithms problems from LeetCode and other platforms, focused on patterns and complexity analysis.',
-      points: ['Arrays, strings, trees, graphs, two pointers, sliding window, bit manipulation and number theory.'],
-      tags: ['C++', 'DSA'],
-    },
   ];
 
   // cover: shot = screenshot in /images/projects, art = line illustration key; status: live | building | delivered
@@ -110,14 +89,11 @@
     'CrackAlgo': { status: 'live', sub: 'DSA Sheet Tracker & Coding Profile Dashboard', shot: 'crackalgo', home: true },
     'Slipstream': { status: 'live', sub: 'Carry AI chats across ChatGPT, Claude & Gemini', shot: 'slipstream', home: true },
     'Monetra': { status: 'live', sub: 'Food & Shopping Spends in One Dashboard', shot: 'monetra', home: true },
-    'Criminal Network Analysis': { status: 'building', sub: 'Smart India Hackathon 2026 · PS 26189', art: 'graph', home: true },
     'Ollama AI Agent': { status: 'building', sub: 'Local-first Python AI Assistant', art: 'terminal' },
     'PK Solar Power': { status: 'live', sub: 'Rooftop Solar Installer · Client Website', shot: 'pksolar', freelance: true },
     'Veloce Studio': { status: 'live', sub: 'Web Design & Development Agency', shot: 'veloce', freelance: true },
-    'FrameVerse': { status: 'delivered', sub: 'E-commerce & Product Platform', art: 'frames' },
     'Whitfield Dental': { status: 'live', sub: 'Dental Clinic Website', shot: 'whitfield' },
     'Diamond D Pools': { status: 'live', sub: 'Pool Service Business Website', shot: 'diamondd' },
-    'DSA Practice': { status: 'building', sub: 'Daily DSA Solutions in C++', art: 'code' },
   };
   const STACK_ICON = {
     'Next.js': ['nextdotjs', '000000', 1], 'React': ['react', '61DAFB'], 'Vercel': ['vercel', '000000', 1], 'JavaScript': ['javascript', 'F7DF1E'],
@@ -211,15 +187,19 @@
   /* ───────────────────────── Pixel "S" logo ───────────────────────── */
 
   function renderLogo() {
-    // Crisp terminal tile: pixel "S" + blinking cursor block → "S_"
-    const S = ['.###.', '#...#', '#....', '.###.', '....#', '#...#', '.###.'];
+    // Terminal tile: chunky 6x8 pixel "S" + blinking block cursor → "S_"
+    const S = ['.####.', '##..##', '##....', '.###..', '..###.', '....##', '##..##', '.####.'];
     let px = '';
-    S.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') px += `M${2 + x} ${3 + y}h1v1h-1z`; }));
+    S.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') px += `M${3 + x} ${4 + y}h1v1h-1z`; }));
     $$('[data-logo]').forEach((host) => {
-      host.innerHTML = `<svg viewBox="0 0 13 13" width="34" height="34" shape-rendering="crispEdges" aria-hidden="true">
-        <rect class="lg-tile" x="0.4" y="0.4" width="12.2" height="12.2" rx="3" shape-rendering="geometricPrecision"/>
+      host.innerHTML = `<svg viewBox="0 0 16 16" width="34" height="34" shape-rendering="crispEdges" aria-hidden="true">
+        <defs><linearGradient id="lg-sheen" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient></defs>
+        <rect class="lg-tile" x="0.5" y="0.5" width="15" height="15" rx="4.2" shape-rendering="geometricPrecision"/>
+        <rect class="lg-sheen" x="0.5" y="0.5" width="15" height="15" rx="4.2" fill="url(#lg-sheen)" shape-rendering="geometricPrecision"/>
         <path class="lg-glyph" d="${px}"/>
-        <rect class="lg-cursor" x="8" y="9" width="3" height="1"/>
+        <rect class="lg-cursor" x="10" y="10" width="3" height="2"/>
       </svg>`;
     });
   }
@@ -1210,4 +1190,54 @@
   initPet();
   $$('.social, .btn-primary, .btn-ghost, .pill-btn, .round-btn, .explore-pill, .p-card, .link-card').forEach((el) => el.addEventListener('pointerenter', Sound.hover));
   runPreloader().then(() => revealAll());
+})();
+
+/* ---------- glass surface (bottom dock) ----------
+   Port of reactbits "GlassSurface": an SVG displacement-map filter used as a
+   backdrop-filter, with per-channel offsets for chromatic aberration.
+   Chromium only (other engines keep the plain blur fallback in CSS). */
+(() => {
+  const bar = document.querySelector('.dock-bar');
+  const isChromium = /Chrome\//.test(navigator.userAgent);
+  if (!bar || !isChromium || /Firefox\//.test(navigator.userAgent)) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const o = { radius: 22, borderWidth: 0.07, brightness: 50, opacity: 0.93, blur: 11, displace: 0.5, scale: -140, r: 0, g: 0, b: 0 };
+  const id = 'glass-filter';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.cssText = 'position:absolute;width:0;height:0;pointer-events:none';
+  svg.innerHTML = `<defs><filter id="${id}" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+    <feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" result="dR" class="gr"/>
+    <feColorMatrix in="dR" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="red"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" result="dG" class="gg"/>
+    <feColorMatrix in="dG" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="green"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" result="dB" class="gb"/>
+    <feColorMatrix in="dB" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="blue"/>
+    <feBlend in="red" in2="green" mode="screen" result="rg"/>
+    <feBlend in="rg" in2="blue" mode="screen" result="out"/>
+    <feGaussianBlur in="out" stdDeviation="${o.displace}"/>
+  </filter></defs>`;
+  document.body.appendChild(svg);
+  svg.querySelector('.gr').setAttribute('scale', o.scale + o.r);
+  svg.querySelector('.gg').setAttribute('scale', o.scale + o.g);
+  svg.querySelector('.gb').setAttribute('scale', o.scale + o.b);
+  const img = svg.querySelector('feImage');
+  const update = () => {
+    const { width: w, height: h } = bar.getBoundingClientRect();
+    if (!w || !h) return;
+    const edge = Math.min(w, h) * (o.borderWidth * 0.5);
+    const radius = parseFloat(getComputedStyle(bar).borderTopLeftRadius) || o.radius;
+    const map = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="${NS}"><defs>
+      <linearGradient id="rg" x1="100%" y1="0%" x2="0%" y2="0%"><stop offset="0%" stop-color="#0000"/><stop offset="100%" stop-color="red"/></linearGradient>
+      <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0000"/><stop offset="100%" stop-color="blue"/></linearGradient><filter id="soft" filterUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${o.blur}"/></filter></defs>
+      <rect width="${w}" height="${h}" fill="black"/>
+      <rect width="${w}" height="${h}" rx="${radius}" fill="url(#rg)"/>
+      <rect width="${w}" height="${h}" rx="${radius}" fill="url(#bg)" style="mix-blend-mode:difference"/>
+      <rect x="${edge}" y="${edge}" width="${w - edge * 2}" height="${h - edge * 2}" rx="${radius}" fill="hsl(0 0% ${o.brightness}% / ${o.opacity})" filter="url(#soft)"/></svg>`;
+    img.setAttribute('href', 'data:image/svg+xml,' + encodeURIComponent(map));
+  };
+  update();
+  new ResizeObserver(update).observe(bar);
+  bar.classList.add('glass');
 })();
