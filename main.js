@@ -1165,11 +1165,15 @@
     if (!el || root.classList.contains('no-preload')) { if (el) el.remove(); return Promise.resolve(); }
     const word = $('[data-word]', el);
     const words = ['Hello', 'नमस्ते', 'नमस्कार', 'Hola', 'Bonjour', 'Ciao', 'こんにちは', 'Olá', 'Hallo', 'Xin chào', 'Hello'];
+    // Koi pond fish colours (koi-pond.js); the near-black koi is left out, it would vanish on the black screen.
+    const koi = ['#f07a1e', '#d9391f', '#f4b63c', '#f6f1e7'];
+    const line = word.parentElement;
     document.documentElement.style.overflow = 'hidden';
     return new Promise((resolve) => {
       let i = 0;
       const step = () => {
         word.textContent = words[i];
+        line.style.color = koi[i % koi.length];
         i++;
         if (i < words.length) setTimeout(step, i === 1 ? 700 : 150);
         else setTimeout(() => {

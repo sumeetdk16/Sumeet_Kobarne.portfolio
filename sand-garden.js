@@ -9,7 +9,9 @@
 
    Usage:  <div data-sand-garden='{"stones":3,"seed":7}'></div>
    Options: light ("auto"|"day"|"night"), stones (0–5), groove (px), tines,
-            autoRake, interactive, seed. "auto" follows .dark on <html>.
+            interactive, seed. "auto" follows .dark on <html>.
+   The gravel only changes while you drag. The lit gravel is cached in an
+   offscreen texture; a stroke relights just the patch it touched.
    ========================================================================== */
 (function () {
   'use strict';
@@ -256,31 +258,6 @@
     return [j0, j1];
   }
 
-  function rsgClearPath(F, gw, gh, cell, w, h, reach) {
-    var best = [h * 0.5, 0];
-    var fewest = Infinity;
-    var ycs = [0.5, 0.46, 0.54, 0.42, 0.58];
-    var ams = [0.065, 0.045, 0.03, 0.015, 0];
-    for (var a = 0; a < ycs.length; a++) {
-      for (var b = 0; b < ams.length; b++) {
-        var yc = ycs[a], am = ams[b];
-        var hits = 0;
-        for (var x = 0; x < w; x += cell * 3) {
-          var e = (x + 0.12 * w) / (1.24 * w);
-          var cy = (yc + Math.sin(e * Math.PI * 2) * am) * h;
-          var i = Math.floor(x / cell);
-          for (var o = -reach; o <= reach; o += cell * 2) {
-            var j = Math.floor((cy + o) / cell);
-            if (j >= 0 && j < gh && i < gw && F[(j * gw + i) * 4 + 3] > 0.01) hits++;
-          }
-        }
-        if (hits < fewest) { fewest = hits; best = [yc * h, am * h]; }
-        if (!hits) return best;
-      }
-    }
-    return best;
-  }
-
   function rsgScale(w, h, dpr, soft) {
     var budget = soft ? 600000 : 2200000;
     return Math.max(0.5, Math.min(dpr, 2, Math.sqrt(budget / Math.max(1, w * h))));
@@ -311,24 +288,29 @@
 
   var VERT = '#version 300 es\nin vec2 aPos;void main(){gl_Position=vec4(aPos,0.,1.);}';
 
-  var FRAG = [
+  var COMMON = [
     '#version 300 es',
     'precision highp float;',
-    'uniform sampler2D uTex;',
-    'uniform vec2 uRes, uTs;',
-    'uniform float uDpr, uCell, uGroove, uTines, uNight, uMaxH;',
-    'uniform vec3 uSun, uSunCol, uSky, uSand, uRock, uMoss, uWood, uCane;',
-    'uniform vec4 uRake;',   // head centre xy (css px), travel direction zw
-    'uniform vec3 uRakeP;',  // visibility, lift (0 pressed … 1 raised), unused
+    'uniform vec2 uRes;',
+    'uniform float uDpr, uGroove, uTines, uNight;',
+    'uniform vec3 uSun, uSunCol, uSky;',
     'out vec4 outColor;',
-    'vec4 F(vec2 p){ return texture(uTex, p / (uCell * uTs)); }',
-    'float H(vec2 p){ return texture(uTex, p / (uCell * uTs)).r; }',
     'float h12(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }',
     'float vn(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3. - 2. * f);',
     '  return mix(mix(h12(i), h12(i + vec2(1, 0)), u.x), mix(h12(i + vec2(0, 1)), h12(i + vec2(1, 1)), u.x), u.y); }',
-    'float sdBox(vec2 p, vec2 b, float r){ vec2 d = abs(p) - b + r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }',
+    'vec3 tone(vec3 c){ return c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14); }',
+    'vec2 pix(){ return vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr; }'
+  ].join('\n');
 
-    // Shadow cast by the gravel and stones: march toward the sun over the heightfield.
+  // Pass 1: the lit gravel. Expensive (a shadow march per pixel), so it is drawn once and
+  // then only inside the patch a stroke has just changed, into an offscreen texture.
+  var GROUND = COMMON + '\n' + [
+    'uniform sampler2D uTex;',
+    'uniform vec2 uTs;',
+    'uniform float uCell, uMaxH;',
+    'uniform vec3 uSand, uRock, uMoss;',
+    'vec4 F(vec2 p){ return texture(uTex, p / (uCell * uTs)); }',
+    'float H(vec2 p){ return texture(uTex, p / (uCell * uTs)).r; }',
     'float shade(vec2 p, vec3 s){',
     '  vec2 dir = normalize(s.xy); float slope = s.z / length(s.xy);',
     '  float h0 = H(p) + .12;',
@@ -342,22 +324,14 @@
     '  }',
     '  return res * res * (3. - 2. * res);',
     '}',
-
-    // The rake, seen from above: a cedar head across the stroke, a cane handle toward the gardener.
-    'vec2 rakeLocal(vec2 p, float sc){ vec2 d = uRake.zw; vec2 n = vec2(-d.y, d.x); vec2 q = p - uRake.xy; return vec2(dot(q, d), dot(q, n)) / sc; }',
-    'float headSd(vec2 l){ float half_ = uGroove * uTines * .5 + uGroove * .35; float th = uGroove * .3; return sdBox(l, vec2(th, half_), th * .5); }',
-    'float handleSd(vec2 l){ float hw = max(2.2, uGroove * .16); float L = 340.; return sdBox(l - vec2(L * .5 + uGroove * .1, 0.), vec2(L * .5, hw), hw); }',
-
     'void main(){',
-    '  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;',
+    '  vec2 p = pix();',
     '  vec3 s = normalize(uSun);',
     '  vec4 f = F(p);',
     '  float e = uCell * .8;',
     '  float gx = (H(p + vec2(e, 0)) - H(p - vec2(e, 0))) / (2. * e);',
     '  float gy = (H(p + vec2(0, e)) - H(p - vec2(0, e))) / (2. * e);',
     '  vec3 n = normalize(vec3(-gx, -gy, 1.));',
-
-    // Albedo: pale gravel with grain and the odd dark or bright pebble; stone; moss.
     '  float grain = vn(p * .7) * .6 + vn(p * 2.1) * .4;',
     '  vec3 sand = uSand * (.9 + .14 * grain);',
     '  float pk = h12(floor(p * .55));',
@@ -366,25 +340,42 @@
     '  vec3 rock = uRock * (.78 + .4 * vn(p * .09) + .12 * vn(p * .5));',
     '  rock = mix(rock, rock * vec3(1.12, 1.1, .92), smoothstep(.62, .75, vn(p * .13 + 7.)));',
     '  vec3 moss = uMoss * (.7 + .55 * vn(p * .35) + .2 * vn(p * 1.3));',
-    '  vec3 alb = mix(sand, rock, f.g);',
-    '  alb = mix(alb, moss, f.b);',
-
-    // Cavity: troughs and stone feet catch less sky.
+    '  vec3 alb = mix(mix(sand, rock, f.g), moss, f.b);',
     '  float r0 = uGroove * .45;',
     '  float avg = .25 * (H(p + vec2(r0, 0)) + H(p - vec2(r0, 0)) + H(p + vec2(0, r0)) + H(p - vec2(0, r0)));',
     '  float ao = clamp(1. + (f.r - avg) * .07, .55, 1.12);',
-
     '  float sh = shade(p, s);',
     '  float diff = max(dot(n, s), 0.) * sh;',
     '  float amb = .55 + .45 * n.z;',
     '  vec3 col = alb * (uSunCol * diff * .62 + uSky * amb * ao * 1.05);',
-    // A little sheen on the stones.
     '  vec3 hv = normalize(s + vec3(0, 0, 1));',
     '  col += f.g * uSunCol * pow(max(dot(n, hv), 0.), 24.) * .08 * sh;',
+    '  vec2 uv = p * uDpr / uRes;',
+    '  float vg = smoothstep(1.25, .35, length((uv - .5) * vec2(1., 1.25)));',
+    '  col *= mix(.8, 1., vg);',
+    '  col *= mix(vec3(1.), vec3(.86, .93, 1.1), uNight);',
+    '  col = tone(col);',
+    '  col += (h12(gl_FragCoord.xy) - .5) / 255.;',
+    '  outColor = vec4(clamp(col, 0., 1.), 1.);',
+    '}'
+  ].join('\n');
 
-    // Rake: its shadow first, then the rake itself.
+  // Pass 2, every frame: the cached gravel plus the rake and its shadow. Cheap.
+  var SCREEN = COMMON + '\n' + [
+    'uniform sampler2D uGround;',
+    'uniform vec3 uWood, uCane;',
+    'uniform vec4 uRake;',   // head centre xy (css px), travel direction zw
+    'uniform vec2 uRakeP;',  // visibility, lift (0 pressed … 1 raised)
+    'float sdBox(vec2 p, vec2 b, float r){ vec2 d = abs(p) - b + r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }',
+    'vec2 rakeLocal(vec2 p, float sc){ vec2 d = uRake.zw; vec2 n = vec2(-d.y, d.x); vec2 q = p - uRake.xy; return vec2(dot(q, d), dot(q, n)) / sc; }',
+    'float headSd(vec2 l){ float hl = uGroove * uTines * .5 + uGroove * .35; float th = uGroove * .3; return sdBox(l, vec2(th, hl), th * .5); }',
+    'float handleSd(vec2 l){ float hw = max(2.2, uGroove * .16); float L = 340.; return sdBox(l - vec2(L * .5 + uGroove * .1, 0.), vec2(L * .5, hw), hw); }',
+    'void main(){',
+    '  vec3 col = texelFetch(uGround, ivec2(gl_FragCoord.xy), 0).rgb;',
     '  float vis = uRakeP.x;',
     '  if (vis > .001) {',
+    '    vec2 p = pix();',
+    '    vec3 s = normalize(uSun);',
     '    float lift = uRakeP.y;',
     '    float sc = 1. + .05 * lift;',
     '    vec2 sxy = s.xy / s.z;',
@@ -393,10 +384,9 @@
     '    float eHd = eH + 5. + max(0., aP) * .32;',
     '    float shH = 1. - smoothstep(-1.5 - eH * .08, 1.5 + eH * .08, headSd(rakeLocal(p + sxy * eH, sc)));',
     '    float shL = 1. - smoothstep(-1.5 - eHd * .05, 1.5 + eHd * .05, handleSd(rakeLocal(p + sxy * eHd, sc)));',
-    '    col *= 1. - vis * .5 * max(shH, shL);',
+    '    col *= 1. - vis * .45 * max(shH, shL);',
     '    vec2 l = rakeLocal(p, sc);',
     '    float aa = 1. / (uDpr * sc);',
-    // handle: a lit cylinder
     '    float hdl = handleSd(l);',
     '    float hw = max(2.2, uGroove * .16);',
     '    float cu = clamp(l.y / hw, -1., 1.);',
@@ -404,32 +394,22 @@
     '    vec3 cn = normalize(vec3(dn * cu, sqrt(1. - cu * cu) + .05));',
     '    float node = smoothstep(.85, 1., abs(sin(l.x * .045)));',
     '    vec3 cane = uCane * (.88 + .12 * vn(vec2(l.x * .2, l.y))) * (1. - .25 * node);',
-    '    vec3 cCol = cane * (uSunCol * max(dot(cn, s), 0.) * .6 + uSky * .9);',
+    '    vec3 cCol = tone(cane * (uSunCol * max(dot(cn, s), 0.) * .6 + uSky * .9));',
     '    col = mix(col, cCol, vis * (1. - smoothstep(-aa, aa, hdl)));',
-    // head: cedar bar, grain along its length, bevelled edges, dowel tops of the tines
     '    float hd = headSd(l);',
     '    float th = uGroove * .3;',
     '    vec3 wood = uWood * (.8 + .25 * vn(vec2(l.x * .9, l.y * .05)) + .1 * sin(l.y * .5 + vn(l * .1) * 6.));',
     '    float bev = clamp(-hd / (th * .6), 0., 1.);',
-    '    vec2 bn2 = normalize(vec2(l.x, 0.) + 1e-4);',
-    '    vec3 bnW = normalize(vec3(uRake.zw * bn2.x * (1. - bev), 1.));',
-    '    vec3 wCol = wood * (uSunCol * max(dot(bnW, s), 0.) * .6 + uSky * .9);',
-    '    float tine = uGroove;',
-    '    float tu = l.y + (uTines - 1.) * .5 * tine;',
-    '    float ti = clamp(floor(tu / tine + .5), 0., uTines - 1.);',
-    '    float dw = length(vec2(l.x, tu - ti * tine));',
+    '    float bx = l.x >= 0. ? 1. : -1.;',
+    '    vec3 bnW = normalize(vec3(uRake.zw * bx * (1. - bev), 1.));',
+    '    vec3 wCol = tone(wood * (uSunCol * max(dot(bnW, s), 0.) * .6 + uSky * .9));',
+    '    float tu = l.y + (uTines - 1.) * .5 * uGroove;',
+    '    float ti = clamp(floor(tu / uGroove + .5), 0., uTines - 1.);',
+    '    float dw = length(vec2(l.x, tu - ti * uGroove));',
     '    wCol = mix(wCol, wCol * .7, (1. - smoothstep(th * .42, th * .42 + aa, dw)) * .8);',
     '    col = mix(col, wCol, vis * (1. - smoothstep(-aa, aa, hd)));',
     '  }',
-
-    // Soft vignette, a cool cast at night, then a filmic curve.
-    '  vec2 uv = p * uDpr / uRes;',
-    '  float vg = smoothstep(1.25, .35, length((uv - .5) * vec2(1., 1.25)));',
-    '  col *= mix(.8, 1., vg);',
-    '  col *= mix(vec3(1.), vec3(.86, .93, 1.1), uNight);',
-    '  col = col * (2.51 * col + .03) / (col * (2.43 * col + .59) + .14);',
-    '  col += (h12(gl_FragCoord.xy) - .5) / 255.;',
-    '  outColor = vec4(clamp(col, 0., 1.), 1.);',
+    '  outColor = vec4(col, 1.);',
     '}'
   ].join('\n');
 
@@ -444,7 +424,12 @@
     document.head.appendChild(st);
   }
 
-  var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function fallback(root, canvas) {
+    if (canvas) canvas.remove();
+    var fb = document.createElement('div');
+    fb.className = 'rsg-fallback';
+    root.insertBefore(fb, root.firstChild);
+  }
 
   function mount(root, opts) {
     injectCss();
@@ -452,7 +437,6 @@
     var light = opts.light || 'auto';
     var nStones = opts.stones == null ? 3 : opts.stones;
     var tines = opts.tines == null ? 6 : Math.max(2, Math.round(opts.tines));
-    var autoRake = opts.autoRake !== false && !reduced;
     var interactive = opts.interactive !== false;
     var seed = opts.seed == null ? 1 : opts.seed;
 
@@ -465,25 +449,24 @@
     }
     function syncNight() { root.classList.toggle('rsg-night', isNight()); }
     syncNight();
+    if (light === 'auto') {
+      new MutationObserver(function () {
+        syncNight();
+        if (onTheme) onTheme();
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    }
+    var onTheme = null;
 
     var canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
-    root.appendChild(canvas);
-    var gl = canvas.getContext('webgl2', { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: false });
-    if (!gl) {
-      canvas.remove();
-      var fb = document.createElement('div');
-      fb.className = 'rsg-fallback';
-      root.appendChild(fb);
-      if (light === 'auto') new MutationObserver(syncNight).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-      return;
-    }
+    root.insertBefore(canvas, root.firstChild);
+    var gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: false });
+    if (!gl) { fallback(root, canvas); return; }
 
     var soft = false;
     try {
       var dbg = gl.getExtension('WEBGL_debug_renderer_info');
-      var ren = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '';
-      soft = /swiftshader|llvmpipe|software|basic render/i.test(String(ren));
+      soft = /swiftshader|llvmpipe|software|basic render/i.test(String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : ''));
     } catch (e) {}
 
     function compile(type, src) {
@@ -493,51 +476,77 @@
       if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
       return sh;
     }
-    var prog;
+    function program(fs, names) {
+      var pr = gl.createProgram();
+      gl.attachShader(pr, compile(gl.VERTEX_SHADER, VERT));
+      gl.attachShader(pr, compile(gl.FRAGMENT_SHADER, fs));
+      gl.bindAttribLocation(pr, 0, 'aPos');
+      gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+      var u = { prog: pr };
+      names.forEach(function (k) { u[k] = gl.getUniformLocation(pr, k); });
+      return u;
+    }
+    var BASE = ['uRes', 'uDpr', 'uGroove', 'uTines', 'uNight', 'uSun', 'uSunCol', 'uSky'];
+    var G, S;
     try {
-      prog = gl.createProgram();
-      gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
-      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
-      gl.bindAttribLocation(prog, 0, 'aPos');
-      gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      G = program(GROUND, BASE.concat(['uTex', 'uTs', 'uCell', 'uMaxH', 'uSand', 'uRock', 'uMoss']));
+      S = program(SCREEN, BASE.concat(['uGround', 'uWood', 'uCane', 'uRake', 'uRakeP']));
     } catch (err) {
       console.warn('[sand-garden]', err);
-      canvas.remove();
-      var fb2 = document.createElement('div');
-      fb2.className = 'rsg-fallback';
-      root.appendChild(fb2);
+      fallback(root, canvas);
       return;
     }
-    gl.useProgram(prog);
+
     var buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-    var U = {};
-    ['uTex', 'uRes', 'uTs', 'uDpr', 'uCell', 'uGroove', 'uTines', 'uNight', 'uMaxH', 'uSun', 'uSunCol', 'uSky', 'uSand', 'uRock', 'uMoss', 'uWood', 'uCane', 'uRake', 'uRakeP'].forEach(function (k) { U[k] = gl.getUniformLocation(prog, k); });
+    function mkTex(unit, filter) {
+      var t = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return t;
+    }
+    var hTex = mkTex(0, gl.LINEAR);   // heightfield
+    var gTex = mkTex(1, gl.NEAREST);  // cached lit gravel
+    var fbo = gl.createFramebuffer();
 
-    var tex = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.uniform1i(U.uTex, 0);
+    gl.useProgram(G.prog); gl.uniform1i(G.uTex, 0);
+    gl.useProgram(S.prog); gl.uniform1i(S.uGround, 1);
 
     // Garden state
     var W = 0, Hh = 0, scale = 1, cell = 1, gw = 0, gh = 0, groove = 20, depth = 4, F = null, maxH = 10;
-    var dirtyLo = Infinity, dirtyHi = -1;
-    var built = false, autoDone = !autoRake;
+    var rowLo = Infinity, rowHi = -1;               // heightfield rows to upload
+    var dx0 = Infinity, dy0 = Infinity, dx1 = -Infinity, dy1 = -Infinity; // gravel to relight, css px
+    var full = true, built = false;
 
-    function setLook() {
+    function setBase(u) {
       var L = isNight() ? NIGHT : DAY;
-      gl.uniform3fv(U.uSun, L.sun); gl.uniform3fv(U.uSunCol, L.sunCol); gl.uniform3fv(U.uSky, L.sky);
-      gl.uniform3fv(U.uSand, L.sand); gl.uniform3fv(U.uRock, L.rock); gl.uniform3fv(U.uMoss, L.moss);
-      gl.uniform3fv(U.uWood, L.wood); gl.uniform3fv(U.uCane, L.cane); gl.uniform1f(U.uNight, L.night);
+      gl.uniform2f(u.uRes, canvas.width, canvas.height);
+      gl.uniform1f(u.uDpr, scale);
+      gl.uniform1f(u.uGroove, groove);
+      gl.uniform1f(u.uTines, tines);
+      gl.uniform1f(u.uNight, L.night);
+      gl.uniform3fv(u.uSun, L.sun); gl.uniform3fv(u.uSunCol, L.sunCol); gl.uniform3fv(u.uSky, L.sky);
+    }
+    function setUniforms() {
+      var L = isNight() ? NIGHT : DAY;
+      gl.useProgram(G.prog);
+      setBase(G);
+      gl.uniform2f(G.uTs, gw, gh);
+      gl.uniform1f(G.uCell, cell);
+      gl.uniform1f(G.uMaxH, maxH + 1);
+      gl.uniform3fv(G.uSand, L.sand); gl.uniform3fv(G.uRock, L.rock); gl.uniform3fv(G.uMoss, L.moss);
+      gl.useProgram(S.prog);
+      setBase(S);
+      gl.uniform3fv(S.uWood, L.wood); gl.uniform3fv(S.uCane, L.cane);
     }
 
     function build() {
@@ -552,41 +561,49 @@
       cell = rsgCell(W, Hh, groove, dpr);
       gw = Math.ceil(W / cell); gh = Math.ceil(Hh / cell);
       F = new Float32Array(gw * gh * 4);
-      var stones = rsgStones(nStones, seed, W, Hh);
-      rsgLay(F, gw, gh, cell, stones, groove, tines, depth);
+      rsgLay(F, gw, gh, cell, rsgStones(nStones, seed, W, Hh), groove, tines, depth);
       maxH = depth;
       for (var i = 0; i < F.length; i += 4) if (F[i] > maxH) maxH = F[i];
-      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, hTex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, gw, gh, 0, gl.RGBA, gl.FLOAT, F);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform2f(U.uRes, canvas.width, canvas.height);
-      gl.uniform2f(U.uTs, gw, gh);
-      gl.uniform1f(U.uDpr, scale);
-      gl.uniform1f(U.uCell, cell);
-      gl.uniform1f(U.uGroove, groove);
-      gl.uniform1f(U.uTines, tines);
-      gl.uniform1f(U.uMaxH, maxH + 1);
-      setLook();
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, gTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, canvas.width, canvas.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gTex, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      setUniforms();
+      if (!rk.placed) {
+        rk.placed = true;
+        rk.x = W * 0.66; rk.y = Hh * 0.42;
+        rk.dx = 0.94; rk.dy = -0.34;
+      } else {
+        rk.x = Math.min(W - 10, rk.x); rk.y = Math.min(Hh - 10, rk.y);
+      }
       built = true;
-      dirtyLo = Infinity; dirtyHi = -1;
+      full = true;
+      rowLo = Infinity; rowHi = -1;
       request();
     }
 
-    function markRows(rg) {
-      if (!rg) return;
-      if (rg[0] < dirtyLo) dirtyLo = rg[0];
-      if (rg[1] > dirtyHi) dirtyHi = rg[1];
-    }
+    onTheme = function () { if (built) { setUniforms(); full = true; request(); } };
 
-    function flush() {
-      if (dirtyHi < dirtyLo) return;
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, dirtyLo, gw, dirtyHi - dirtyLo + 1, gl.RGBA, gl.FLOAT, F, dirtyLo * gw * 4);
-      dirtyLo = Infinity; dirtyHi = -1;
+    function touch(rg, cx, cy, R) {
+      if (!rg) return;
+      if (rg[0] < rowLo) rowLo = rg[0];
+      if (rg[1] > rowHi) rowHi = rg[1];
+      if (cx - R < dx0) dx0 = cx - R;
+      if (cy - R < dy0) dy0 = cy - R;
+      if (cx + R > dx1) dx1 = cx + R;
+      if (cy + R > dy1) dy1 = cy + R;
     }
 
     // Rake state
-    var rk = { x: 0, y: 0, dx: 1, dy: 0, vis: 0, visT: 0, lift: 1, press: 0, down: false, lastX: 0, lastY: 0, pid: null };
+    // The rake always stays in the garden: resting where it was left, raised to follow the
+    // pointer, lowered into the gravel only while dragging.
+    var rk = { x: 0, y: 0, dx: 1, dy: 0, vis: 1, visT: 1, lift: 0.2, press: 0, down: false, hover: false, placed: false, lastX: 0, lastY: 0, pid: null, tx: 0, ty: 0, pending: false };
+    function restLift() { return rk.down ? 0 : (rk.hover ? 1 : 0.2); }
 
     // Drags the pressed rake from its last point to (tx, ty), stamping fresh furrows as it goes.
     function rakeTo(tx, ty) {
@@ -597,65 +614,76 @@
       var nst = Math.ceil(dist / step);
       var ux = sx / dist, uy = sy / dist;
       var turn = Math.min(1, step / (groove * 1.4));
+      var along = dist / nst;
+      var R = (groove * tines) / 2 + groove * 0.5 + along;
       for (var k = 1; k <= nst; k++) {
         var t = k / nst;
         var cx = rk.lastX + sx * t, cy = rk.lastY + sy * t;
         var ndx = rk.dx + (ux - rk.dx) * turn, ndy = rk.dy + (uy - rk.dy) * turn;
         var nl = Math.hypot(ndx, ndy) || 1;
         rk.dx = ndx / nl; rk.dy = ndy / nl;
-        rk.press = Math.min(1, rk.press + (dist / nst) / (groove * 2));
-        markRows(rsgStamp(F, gw, gh, cell, cx, cy, rk.dx, rk.dy, dist / nst, groove, tines, depth, rk.press));
+        rk.press = Math.min(1, rk.press + along / (groove * 2));
+        touch(rsgStamp(F, gw, gh, cell, cx, cy, rk.dx, rk.dy, along, groove, tines, depth, rk.press), cx, cy, R);
       }
       rk.lastX = tx; rk.lastY = ty;
     }
 
-    // Opening stroke across the bed, on a path clear of every island's rings.
-    var auto = null;
-    function startAuto() {
-      if (autoDone || !built) return;
-      autoDone = true;
-      var reach = groove * tines / 2 + groove * 0.5;
-      var cp = rsgClearPath(F, gw, gh, cell, W, Hh, reach);
-      var x0 = -0.12 * W;
-      auto = { t0: performance.now(), dur: Math.max(2200, Math.min(4200, W * 2.6)), yc: cp[0], amp: cp[1] };
-      rk.x = rk.lastX = x0; rk.y = rk.lastY = auto.yc + Math.sin(0) * auto.amp;
-      rk.dx = 1; rk.dy = 0; rk.press = 0; rk.visT = 1; rk.vis = 1; rk.lift = 0;
-      request();
-    }
-    function stepAuto(now) {
-      var e = Math.min(1, (now - auto.t0) / auto.dur);
-      var ease = e < 0.5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2;
-      var x = -0.12 * W + ease * 1.24 * W;
-      var y = auto.yc + Math.sin(ease * Math.PI * 2) * auto.amp;
-      rakeTo(x, y);
-      rk.x = x; rk.y = y;
-      if (e >= 1) { auto = null; rk.visT = 0; rk.lift = 1; rk.press = 0; }
+    // Upload changed heightfield rows, then relight only the patch that changed
+    // (padded by how far a fresh ridge's shadow can fall).
+    function relight() {
+      if (rowHi >= rowLo) {
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, hTex);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, rowLo, gw, rowHi - rowLo + 1, gl.RGBA, gl.FLOAT, F, rowLo * gw * 4);
+        rowLo = Infinity; rowHi = -1;
+      }
+      if (!full && dx1 < dx0) return;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(G.prog);
+      if (!full) {
+        var pad = depth * 8 + 8;
+        var x0 = Math.max(0, Math.floor((dx0 - pad) * scale));
+        var x1 = Math.min(canvas.width, Math.ceil((dx1 + pad) * scale));
+        var y0 = Math.max(0, Math.floor((dy0 - pad) * scale));
+        var y1 = Math.min(canvas.height, Math.ceil((dy1 + pad) * scale));
+        if (x1 > x0 && y1 > y0) {
+          gl.enable(gl.SCISSOR_TEST);
+          gl.scissor(x0, canvas.height - y1, x1 - x0, y1 - y0);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          gl.disable(gl.SCISSOR_TEST);
+        }
+      } else {
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      full = false;
+      dx0 = dy0 = Infinity; dx1 = dy1 = -Infinity;
     }
 
     // Render loop: runs only while something moves, then holds the frame.
-    var raf = 0, needDraw = false;
-    function request() { needDraw = true; if (!raf) raf = requestAnimationFrame(tick); }
-    function tick(now) {
+    var raf = 0;
+    function request() { if (!raf) raf = requestAnimationFrame(tick); }
+    function tick() {
       raf = 0;
       if (!built) return;
+      if (rk.pending) { rk.pending = false; rakeTo(rk.tx, rk.ty); rk.x = rk.tx; rk.y = rk.ty; }
       var more = false;
-      if (auto) { stepAuto(now); more = true; }
       var dv = rk.visT - rk.vis;
-      if (Math.abs(dv) > 0.005) { rk.vis += dv * 0.18; more = true; } else rk.vis = rk.visT;
-      var lt = rk.down || auto ? 0 : 1;
+      if (Math.abs(dv) > 0.01) { rk.vis += dv * 0.25; more = true; } else rk.vis = rk.visT;
+      var lt = restLift();
       var dl = lt - rk.lift;
-      if (Math.abs(dl) > 0.005) { rk.lift += dl * 0.22; more = true; } else rk.lift = lt;
-      flush();
-      if (needDraw || more) {
-        needDraw = false;
-        gl.uniform4f(U.uRake, rk.x, rk.y, rk.dx, rk.dy);
-        gl.uniform3f(U.uRakeP, rk.vis, rk.lift, 0);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-      }
-      if (more) raf = requestAnimationFrame(tick);
+      if (Math.abs(dl) > 0.01) { rk.lift += dl * 0.3; more = true; } else rk.lift = lt;
+      relight();
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(S.prog);
+      gl.uniform4f(S.uRake, rk.x, rk.y, rk.dx, rk.dy);
+      gl.uniform2f(S.uRakeP, rk.vis, rk.lift);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (more) request();
     }
 
-    // Pointer
+    // Pointer: the rake appears only while dragging.
     function local(ev) {
       var r = root.getBoundingClientRect();
       return [ev.clientX - r.left, ev.clientY - r.top];
@@ -664,60 +692,66 @@
       root.classList.add('rsg-live');
       root.addEventListener('pointerenter', function (ev) {
         if (ev.pointerType === 'touch') return;
-        var p = local(ev);
-        rk.x = p[0]; rk.y = p[1]; rk.visT = 1; request();
+        rk.hover = true; request();
       });
-      root.addEventListener('pointermove', function (ev) {
-        var p = local(ev);
-        if (rk.down && ev.pointerId === rk.pid) {
-          if (auto) auto = null;
-          rakeTo(p[0], p[1]);
-        } else if (ev.pointerType !== 'touch') {
-          var mx = p[0] - rk.x, my = p[1] - rk.y, ml = Math.hypot(mx, my);
-          if (ml > 1) {
-            var k = Math.min(1, ml / 60);
-            var ndx = rk.dx + (mx / ml - rk.dx) * k * 0.5, ndy = rk.dy + (my / ml - rk.dy) * k * 0.5;
-            var nl = Math.hypot(ndx, ndy) || 1;
-            rk.dx = ndx / nl; rk.dy = ndy / nl;
-          }
-          rk.visT = 1;
-        }
-        rk.x = p[0]; rk.y = p[1];
-        request();
+      root.addEventListener('pointerleave', function () {
+        if (rk.down) return;
+        rk.hover = false; request();
       });
       root.addEventListener('pointerdown', function (ev) {
         if (ev.button !== 0 || !built) return;
-        auto = null;
         var p = local(ev);
-        rk.down = true; rk.pid = ev.pointerId; rk.press = 0;
-        rk.x = rk.lastX = p[0]; rk.y = rk.lastY = p[1]; rk.visT = 1;
+        rk.down = true; rk.pid = ev.pointerId; rk.press = 0; rk.pending = false;
+        rk.x = rk.lastX = rk.tx = p[0]; rk.y = rk.lastY = rk.ty = p[1];
+        rk.visT = 1;
+        root.classList.add('rsg-down');
+        root.dispatchEvent(new CustomEvent('sandgarden:rake', { bubbles: true }));
         try { root.setPointerCapture(ev.pointerId); } catch (e) {}
+        request();
+      });
+      root.addEventListener('pointermove', function (ev) {
+        if (!built) return;
+        var p = local(ev);
+        if (rk.down) {
+          if (ev.pointerId !== rk.pid) return;
+          rk.tx = p[0]; rk.ty = p[1]; rk.pending = true;
+        } else {
+          if (ev.pointerType === 'touch') return;
+          // Hovering: the raised rake follows the pointer and turns toward its motion; no gravel moves.
+          rk.hover = true;
+          var mx = p[0] - rk.x, my = p[1] - rk.y, ml = Math.hypot(mx, my);
+          if (ml > 1) {
+            var k = Math.min(1, ml / 60) * 0.5;
+            var ndx = rk.dx + (mx / ml - rk.dx) * k, ndy = rk.dy + (my / ml - rk.dy) * k;
+            var nl = Math.hypot(ndx, ndy) || 1;
+            rk.dx = ndx / nl; rk.dy = ndy / nl;
+          }
+          rk.x = p[0]; rk.y = p[1];
+        }
         request();
       });
       function release(ev, keep) {
         if (!rk.down || ev.pointerId !== rk.pid) return;
+        if (rk.pending) { rk.pending = false; rakeTo(rk.tx, rk.ty); rk.x = rk.tx; rk.y = rk.ty; }
         rk.down = false;
-        if (keep && rk.press > 0.3) markRows(rsgBerm(F, gw, gh, cell, rk.lastX, rk.lastY, rk.dx, rk.dy, groove, tines, depth));
+        if (keep && rk.press > 0.3) {
+          touch(rsgBerm(F, gw, gh, cell, rk.lastX, rk.lastY, rk.dx, rk.dy, groove, tines, depth), rk.lastX, rk.lastY, (groove * tines) / 2 + groove * 1.6);
+        }
         rk.press = 0;
-        if (ev.pointerType === 'touch') rk.visT = 0;
+        if (ev.pointerType === 'touch') rk.hover = false;
+        root.classList.remove('rsg-down');
         request();
       }
       root.addEventListener('pointerup', function (ev) { release(ev, true); });
       root.addEventListener('pointercancel', function (ev) { release(ev, false); });
-      root.addEventListener('pointerleave', function (ev) {
-        if (rk.down || auto) return;
-        rk.visT = 0; request();
-      });
     }
 
-    // Build when near the viewport; rake the opening stroke once it is on screen.
+    // Lay the garden out when it nears the viewport, in idle time so scrolling stays smooth.
     var io = new IntersectionObserver(function (es) {
-      es.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        if (!built) build();
-        if (en.intersectionRatio > 0.35) startAuto();
-      });
-    }, { rootMargin: '300px 0px', threshold: [0, 0.35] });
+      if (built || !es.some(function (en) { return en.isIntersecting; })) return;
+      io.disconnect();
+      (window.requestIdleCallback || function (f) { return setTimeout(f, 1); })(build, { timeout: 600 });
+    }, { rootMargin: '600px 0px' });
     io.observe(root);
 
     var lastW = 0, rT = 0;
@@ -728,13 +762,6 @@
       clearTimeout(rT);
       rT = setTimeout(build, 180);
     }).observe(root);
-
-    if (light === 'auto') {
-      new MutationObserver(function () {
-        syncNight();
-        if (built) { setLook(); request(); }
-      }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    }
 
     canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); built = false; });
   }

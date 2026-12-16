@@ -1070,6 +1070,8 @@ body { font-family: var(--font-body); font-feature-settings: normal; }
 .foot-explore { display: flex; justify-content: center; margin-top: 34px; }
 .mx-footer .garden-wrap { position: relative; margin: 40px -16px 0; height: 360px; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 56px); mask-image: linear-gradient(to bottom, transparent, #000 56px); }
 .mx-footer .garden-wrap .garden { position: absolute; inset: 0; }
+.garden-note { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); padding: 13px 26px; border-radius: 999px; background: rgba(232, 232, 230, .82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 6px 24px #0000001f; color: #111; font-size: 13px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; white-space: nowrap; pointer-events: none; transition: opacity .5s ease; }
+.dark .garden-note { background: rgba(214, 214, 212, .78); }
 @media (min-width: 640px) { .mx-footer .garden-wrap { margin-inline: calc((min(100vw, 72rem) - 100%) / -2); height: 440px; } }
 .mx-footer .visitor-wrap { position: static; margin-top: 28px; }
 
