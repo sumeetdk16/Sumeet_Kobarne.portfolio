@@ -972,6 +972,7 @@
       ...ALL_PROJECTS().filter((p) => p.url).map((p) => ({ g: 'Open source', l: p.name, sub: p.desc, ico: I.box, href: p.url, ext: true })),
       { g: 'Elsewhere', l: 'GitHub', sub: GH_USER, ico: I.link, href: 'https://github.com/' + GH_USER, ext: true },
       { g: 'Elsewhere', l: 'LinkedIn', sub: 'sumeet-kobarne', ico: I.link, href: 'https://www.linkedin.com/in/sumeet-kobarne/', ext: true },
+      { g: 'Elsewhere', l: 'X', sub: '@sumeetcodes', ico: I.link, href: 'https://x.com/sumeetcodes', ext: true },
       { g: 'Elsewhere', l: 'LeetCode', sub: 'sumeetdk', ico: I.link, href: 'https://leetcode.com/sumeetdk', ext: true },
       { g: 'Elsewhere', l: 'CodeChef', sub: '3★ · 1680', ico: I.link, href: 'https://www.codechef.com/users/sumeetdk', ext: true },
       { g: 'Elsewhere', l: 'GeeksforGeeks', sub: 'sumeetdk', ico: I.link, href: 'https://www.geeksforgeeks.org/user/sumeetdk/', ext: true },
