@@ -13,21 +13,22 @@
   --radius-lg: .55rem;
   --radius-xl: .75rem;
 
-  --bg: #f3f2ec;
-  --surface: #ffffff;
-  --text: #0a0a0a;
-  --muted: #3f3f46;
-  --secondary: #f4f4f5;
-  --secondary-fg: #18181b;
-  --border: #e5e5e5;
-  --ring: #a1a1a1;
-  --dot-accent: #1447e6;
+  /* pure white; stout text, jack & coke titles, mimolette accent */
+  --bg: #ffffff;
+  --surface: #faf7f1;
+  --text: #110b0b;
+  --muted: #6b6259;
+  --secondary: #f5f1e9;
+  --secondary-fg: #110b0b;
+  --border: #110b0b17;
+  --ring: #e02e0b;
+  --dot-accent: #e02e0b;
 
-  --gh-0: #ebedf0;
-  --gh-1: #b7e9c0;
-  --gh-2: #7bd88f;
-  --gh-3: #42c765;
-  --gh-4: #188038;
+  --gh-0: #f1ece1;
+  --gh-1: #e3d28a;
+  --gh-2: #ee8814;
+  --gh-3: #e02e0b;
+  --gh-4: #941108;
 
 
   --sprig-stem: #8a9a7b;
@@ -40,25 +41,34 @@
   --font-serif: "Instrument Serif", "Times New Roman", serif;
   --font-hand: "Caveat", cursive;
 
+  /* lantern palette — Stout · Dynamite Red · Jack and Coke · Vampiric Council · Mimolette Orange · Artichoke Heart */
+  --stout: #110b0b;
+  --dynamite: #e02e0b;
+  --jackcoke: #941108;
+  --vampiric: #5a0e0b;
+  --mimolette: #ee8814;
+  --artichoke: #e3d28a;
+
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0a0a0a;
-  --surface: #171717;
-  --text: #fafafa;
-  --muted: #d4d4d8;
-  --secondary: #27272a;
-  --secondary-fg: #fafafa;
-  --border: #ffffff1a;
-  --ring: #737373;
-  --dot-accent: #54a2ff;
+  /* pitch black; warm off-white text, artichoke titles, mimolette accent */
+  --bg: #000000;
+  --surface: #110b0b;
+  --text: #f1ece0;
+  --muted: #a8a294;
+  --secondary: #170f0e;
+  --secondary-fg: #f1ece0;
+  --border: #ffffff17;
+  --ring: #ee8814;
+  --dot-accent: #ee8814;
 
-  --gh-0: #292929;
-  --gh-1: #0e4429;
-  --gh-2: #006d32;
-  --gh-3: #26a641;
-  --gh-4: #39d353;
+  --gh-0: #170f0e;
+  --gh-1: #5a0e0b;
+  --gh-2: #941108;
+  --gh-3: #e02e0b;
+  --gh-4: #ee8814;
 
 
   --sprig-stem: #6f7d63;
@@ -574,8 +584,8 @@ main {
 .activity-msg a { margin-left: 4px; text-decoration: underline; text-underline-offset: 4px; }
 .activity-msg a:hover { color: var(--text); }
 
-:root { --cal-0: #ebedf0; --cal-1: #bfdcff; --cal-2: #6cb4ff; --cal-3: #2f7df6; --cal-4: #1544c9; }
-.dark { --cal-0: #262626; --cal-1: #12325f; --cal-2: #1c5fc2; --cal-3: #3b8bff; --cal-4: #8cc4ff; }
+:root { --cal-0: #f1ece1; --cal-1: #e3d28a; --cal-2: #ee8814; --cal-3: #e02e0b; --cal-4: #941108; }
+.dark { --cal-0: #170f0e; --cal-1: #5a0e0b; --cal-2: #941108; --cal-3: #e02e0b; --cal-4: #ee8814; }
 .cal-scroll { overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
 .cal-scroll::-webkit-scrollbar { display: none; }
 .cal { display: inline-flex; flex-direction: column; gap: 6px; min-width: 100%; }
@@ -982,7 +992,7 @@ body { font-family: var(--font-body); font-feature-settings: normal; }
 .mx-projects[data-layout="list"] { display: grid; gap: 10px; }
 .p-card { display: flex; flex-direction: column; min-width: 0; color: inherit; }
 .p-cover { --hue: 250; position: relative; isolation: isolate; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 18px; border: 1px solid var(--border); background: var(--secondary); }
-.dark .p-cover { background: #161618; }
+.dark .p-cover { background: var(--surface); }
 .p-shot, .p-art { z-index: 1; }
 .p-card:nth-child(6n+1) .p-cover { --hue: 250; }
 .p-card:nth-child(6n+2) .p-cover { --hue: 160; }
@@ -991,7 +1001,7 @@ body { font-family: var(--font-body); font-feature-settings: normal; }
 .p-card:nth-child(6n+5) .p-cover { --hue: 200; }
 .p-card:nth-child(6n+6) .p-cover { --hue: 90; }
 .p-cover-head { position: absolute; left: 0; right: 0; top: 18px; z-index: 2; text-align: center; font-family: "Times New Roman", var(--font-serif); color: #111; padding: 0 12px; }
-.dark .p-cover-head { color: #f4f4f5; }
+.dark .p-cover-head { color: var(--text); }
 .p-cover-head strong { display: block; font-size: 24px; font-weight: 500; letter-spacing: -.01em; line-height: 1.1; }
 .p-cover-head span { display: block; margin-top: 2px; font-size: 12px; opacity: .8; }
 .p-shot { position: absolute; left: 12%; right: 12%; top: 34%; border-radius: 10px 10px 0 0; border: 1px solid #0000001f; overflow: hidden; background: #fff; box-shadow: 0 18px 40px -14px #0000004d; transform: perspective(900px) rotateX(10deg); transform-origin: 50% 0; transition: transform .6s var(--ease); }
@@ -999,7 +1009,7 @@ body { font-family: var(--font-body); font-feature-settings: normal; }
 .p-shot::after { content: ""; position: absolute; left: 18px; top: 4.5px; width: 5px; height: 5px; border-radius: 50%; background: #febc2e; box-shadow: 8px 0 #28c840; }
 .p-shot img { display: block; width: 100%; height: auto; }
 .p-art { position: absolute; left: 50%; top: 58%; width: 46%; transform: translate(-50%, -50%); color: #3f3f46; transition: transform .6s var(--ease); }
-.dark .p-art { color: #d4d4d8; }
+.dark .p-art { color: var(--muted); }
 .p-tag { position: absolute; right: 10px; bottom: 8px; z-index: 2; font-family: "Times New Roman", serif; font-size: 10px; color: #555; }
 .dark .p-tag { color: #aaa; }
 .p-card:hover .p-shot { transform: perspective(900px) rotateX(0) translateY(-6px); }
@@ -1384,3 +1394,88 @@ html.intro-on.dark .dock-bar.cmdbar, html.intro-on.dark .dock-bar.glass { backgr
 html.intro-on.dark .dock button, html.intro-on.dark .dock-bar.glass .dock button { background: #ffffff; border-color: #e5e5e5; color: #0a0a0a; box-shadow: 0 1px 2px #0000000f, inset 0 -2px 0 #00000008; }
 html.intro-on.dark .dock button.on { background: #0a0a0a; color: #fafafa; }
 .corner-logo .logo .lg-tile, .corner-logo .logo .lg-glyph { transition: fill .3s; }
+
+
+/* ==========================================================================
+   Dark theme accents — minimal.
+   Stout background, warm off-white text, one accent (Mimolette #EE8814).
+   The deeper reds only appear in data (heatmaps, difficulty bar).
+   The intro scroll-gradient reveal, koi pond and sand garden are untouched.
+   ========================================================================== */
+.dark ::selection { color: var(--stout); background: var(--artichoke); }
+.dark :focus-visible { outline-color: var(--mimolette); }
+
+.preloader, .dark .preloader { background: #000; color: var(--mimolette); }
+.preloader-curve, .dark .preloader-curve { fill: #000; }
+
+/* accent, used sparingly */
+.dark .logo .lg-cursor { fill: var(--mimolette); }
+.dark .role-box, .dark .role-box i { border-color: var(--mimolette); }
+.dark .status-dot, .dark .status-dot::after { background: var(--mimolette); }
+.dark .u:hover, .dark .u:focus-visible, .dark .tl-link:hover { color: var(--mimolette); text-decoration-color: var(--mimolette); }
+
+/* primary button: flat accent, no gradient or glow */
+.dark .btn-primary { color: #000; text-shadow: none; background: var(--mimolette); box-shadow: none; }
+.dark .btn-primary:hover { background: #f29a35; box-shadow: none; filter: none; }
+.dark .btn-primary::before { display: none; }
+.dark .btn-ghost svg { color: var(--muted); }
+
+/* status */
+.dark .p-status.live { color: var(--mimolette); border-color: #ee881459; background: transparent; }
+.dark .p-status.delivered { color: var(--artichoke); }
+.dark .tl-badge { color: var(--mimolette); background: #ee881414; }
+.dark .timeline.edu .tl-item.now::before { background: var(--mimolette); box-shadow: 0 0 0 4px var(--bg); }
+.dark .ins-cell .stars { color: var(--mimolette); background: #ee881414; }
+
+/* data: the palette as a scale */
+.dark .ins-bar .e { background: var(--artichoke); } .dark .ins-bar .m { background: var(--mimolette); } .dark .ins-bar .h { background: var(--dynamite); }
+.dark .ins-legend .e b { color: var(--artichoke); } .dark .ins-legend .m b { color: var(--mimolette); } .dark .ins-legend .h b { color: #f25a36; }
+
+/* footer hi-button */
+.dark .social-hi { background: var(--mimolette); color: var(--stout); box-shadow: none; }
+.dark .social-hi:hover { background: #f29a35; }
+
+/* titles: section headings, project names and the hero name in Artichoke Heart */
+.dark .mx-title .heading-serif, .dark .section-heading .h2, .dark .p-title-row h3, .dark .mx-name { color: var(--artichoke); }
+
+
+/* ==========================================================================
+   Light theme accents — the same minimal treatment, on pure white.
+   Artichoke / mimolette are too pale for text on white, so titles use
+   Jack and Coke and text accents use Dynamite; mimolette stays a fill.
+   ========================================================================== */
+html:not(.dark) body::before, html:not(.dark) body::after { display: none; }
+html:not(.dark) ::selection { color: var(--stout); background: var(--artichoke); }
+html:not(.dark) :focus-visible { outline-color: var(--dynamite); }
+
+html:not(.dark) .mx-title .heading-serif, html:not(.dark) .section-heading .h2, html:not(.dark) .p-title-row h3, html:not(.dark) .mx-name { color: var(--jackcoke); }
+
+html:not(.dark) .logo .lg-cursor { fill: var(--mimolette); }
+html:not(.dark) .role-box, html:not(.dark) .role-box i { border-color: var(--dynamite); }
+html:not(.dark) .status-dot, html:not(.dark) .status-dot::after { background: var(--mimolette); }
+html:not(.dark) .u:hover, html:not(.dark) .u:focus-visible, html:not(.dark) .tl-link:hover { color: var(--dynamite); text-decoration-color: var(--dynamite); }
+
+html:not(.dark) .btn-primary { color: var(--stout); text-shadow: none; background: var(--mimolette); box-shadow: none; }
+html:not(.dark) .btn-primary:hover { background: #f29a35; box-shadow: none; filter: none; }
+html:not(.dark) .btn-primary::before { display: none; }
+html:not(.dark) .btn-ghost svg { color: var(--muted); }
+
+html:not(.dark) .p-cover { background: var(--surface); }
+html:not(.dark) .p-status.live { color: var(--jackcoke); border-color: #e02e0b4d; background: transparent; }
+html:not(.dark) .p-status.delivered { color: var(--jackcoke); }
+html:not(.dark) .tl-badge { color: var(--jackcoke); background: #ee88141f; }
+html:not(.dark) .timeline.edu .tl-item.now::before { background: var(--mimolette); box-shadow: 0 0 0 4px var(--bg); }
+html:not(.dark) .ins-cell .stars { color: var(--jackcoke); background: #ee88141f; }
+
+html:not(.dark) .ins-bar .e { background: var(--artichoke); } html:not(.dark) .ins-bar .m { background: var(--mimolette); } html:not(.dark) .ins-bar .h { background: var(--dynamite); }
+html:not(.dark) .ins-legend .e b { color: #8a7a2e; } html:not(.dark) .ins-legend .m b { color: #b5600a; } html:not(.dark) .ins-legend .h b { color: var(--jackcoke); }
+html:not(.dark) .cal-dot[data-l="1"], html:not(.dark) .cal-dot[data-l="2"] { color: var(--stout); }
+
+html:not(.dark) .social-hi { background: var(--mimolette); color: var(--stout); box-shadow: none; }
+html:not(.dark) .social-hi:hover { background: #f29a35; }
+
+/* footer "Let's talk": the italic word takes the title colour */
+.dark .talk-big .heading-serif { color: var(--artichoke); }
+html:not(.dark) .talk-big .heading-serif { color: var(--jackcoke); }
+.dark .talk-big:hover .talk-arrow { color: var(--mimolette); }
+html:not(.dark) .talk-big:hover .talk-arrow { color: var(--dynamite); }
