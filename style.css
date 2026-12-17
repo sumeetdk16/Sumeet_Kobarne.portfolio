@@ -1245,6 +1245,22 @@ a.link-card:hover { background: color-mix(in oklab, var(--secondary) 100%, trans
 .dark .mx-footer .visitor-glass .faces svg { box-shadow: 0 0 0 2px #141414; }
 .mx-footer .visitor-glass:hover { transform: translateY(-2px); }
 .mx-footer .visitor-glass { transition: transform .25s var(--ease); }
+/* avatar-group pill (21st.dev avatar-multiple, vanilla port): small overlapping faces + "700+ peeps" */
+.mx-footer .visitor-glass { padding: 5px 16px 5px 6px; background: #faf9f6; border: 1px solid #ffffffb3; box-shadow: 0 1px 2px #0000000a, 0 6px 18px -10px #00000026; }
+.mx-footer .visitor-glass .faces { margin: 0 9px 0 0; }
+.mx-footer .visitor-glass .faces svg { width: 28px; height: 28px; margin-left: -8px; box-shadow: 0 0 0 2px #faf9f6; position: relative; transition: transform .2s var(--ease); }
+.mx-footer .visitor-glass .faces svg:first-child { margin-left: 0; }
+.mx-footer .visitor-glass .faces svg:hover { z-index: 10; transform: translateY(-2px); }
+.mx-footer .visitor-glass .odometer { font-size: 20px; color: #1a1a1a; }
+.mx-footer .visitor-glass .odo-digit, .mx-footer .visitor-glass .odometer { height: 26px; line-height: 26px; }
+.mx-footer .visitor-glass .odo-strip span { height: 26px; line-height: 26px; }
+.mx-footer .visitor-glass .visitor-inner > span:last-child { font-size: 18px; line-height: 26px; margin-left: 6px; color: #3a3a3a; }
+.mx-footer .visitor-glass .v-say { font-size: 18px; }
+.dark .mx-footer .visitor-glass { background: #1a1a1a; border-color: #ffffff1f; }
+.dark .mx-footer .visitor-glass .faces svg { box-shadow: 0 0 0 2px #1a1a1a; }
+.dark .mx-footer .visitor-glass .odometer { color: #fafafa; }
+.dark .mx-footer .visitor-glass .visitor-inner > span:last-child { color: #d4d4d8; }
+
 
 /* ---------- dock in dark ---------- */
 .dark .dock-bar.cmdbar:not(.glass) { background: #121212e6; border-color: #ffffff1f; }
@@ -1297,5 +1313,7 @@ a.link-card:hover { background: color-mix(in oklab, var(--secondary) 100%, trans
 /* avatar click quotes */
 .mx-avatar { user-select: none; -webkit-tap-highlight-color: transparent; }
 .av-quote { position: absolute; inset: 0; display: grid; place-items: center; padding: 18px; background: var(--bg); color: #e4630f; text-align: center; opacity: 0; transform: scale(.9); pointer-events: none; transition: opacity .25s var(--ease), transform .35s var(--ease); }
+:root:not(.dark) .av-quote { background: #f3f2ec linear-gradient(90deg, #f3f2ec 23%, #d8d4c7 100%) fixed; }
+.dark .av-text { background-image: radial-gradient(ellipse 22% 38% at 12% 30%, #d9391f 0 62%, transparent 64%), radial-gradient(ellipse 26% 34% at 58% 70%, #d9391f 0 62%, transparent 64%), radial-gradient(ellipse 18% 30% at 88% 25%, #d9391f 0 62%, transparent 64%), radial-gradient(circle at 38% 22%, #f6f1e7 0 10%, transparent 11%), radial-gradient(circle at 74% 52%, #f6f1e7 0 9%, transparent 10%), radial-gradient(circle at 24% 80%, #f6f1e7 0 8%, transparent 9%), radial-gradient(circle at 52% 38%, #f6f1e7 0 7%, transparent 8%), radial-gradient(circle at 90% 70%, #f6f1e7 0 8%, transparent 9%), linear-gradient(115deg, #f07a1e, #f4a23c 45%, #f07a1e); }
 .av-quote.on { opacity: 1; transform: none; }
-.av-text { font-size: 17px; line-height: 1.2; font-weight: 500; letter-spacing: -.01em; text-wrap: balance;  background-image: radial-gradient(ellipse 22% 38% at 12% 30%, #d9391f 0 62%, transparent 64%), radial-gradient(ellipse 26% 34% at 58% 70%, #d9391f 0 62%, transparent 64%), radial-gradient(ellipse 18% 30% at 88% 25%, #d9391f 0 62%, transparent 64%), radial-gradient(ellipse 16% 24% at 46% 48%, #f6f1e7 0 60%, transparent 62%), linear-gradient(115deg, #f07a1e, #f4a23c 45%, #f07a1e); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; }
+.av-text { font-size: 17px; line-height: 1.2; font-weight: 500; letter-spacing: -.01em; text-wrap: balance;  background-image: radial-gradient(ellipse 22% 38% at 12% 30%, #d9391f 0 62%, transparent 64%), radial-gradient(ellipse 26% 34% at 58% 70%, #d9391f 0 62%, transparent 64%), radial-gradient(ellipse 18% 30% at 88% 25%, #d9391f 0 62%, transparent 64%), radial-gradient(circle at 38% 22%, #2b2b30 0 10%, transparent 11%), radial-gradient(circle at 74% 52%, #2b2b30 0 9%, transparent 10%), radial-gradient(circle at 24% 80%, #2b2b30 0 8%, transparent 9%), radial-gradient(circle at 52% 38%, #2b2b30 0 7%, transparent 8%), radial-gradient(circle at 90% 70%, #2b2b30 0 8%, transparent 9%), linear-gradient(115deg, #f07a1e, #f4a23c 45%, #f07a1e); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; }

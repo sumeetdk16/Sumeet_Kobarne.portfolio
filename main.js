@@ -805,8 +805,9 @@
     try { first = !local && !localStorage.getItem('sk-visited'); } catch (e) {}
     const url = `https://abacus.jasoncameron.dev/${first ? 'hit' : 'get'}/${NS}/${KEY}`;
     getJSON(url).then((d) => {
-      const n = +d.value;
-      if (!isFinite(n) || n <= 0) return;
+      const raw = +d.value;
+      if (!isFinite(raw) || raw <= 0) return;
+      const n = Math.max(700, Math.floor(raw / 100) * 100); // shown as "700+"
       try { localStorage.setItem('sk-visited', '1'); } catch (e) {}
       const odo = $('[data-odometer]', pill);
       const chars = n.toLocaleString('en-US').split('');
