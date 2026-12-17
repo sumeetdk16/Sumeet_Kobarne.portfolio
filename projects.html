@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -17,15 +17,13 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Sumeet Kobarne — Full-Stack Developer" />
   <meta name="twitter:image" content="https://sumeetkobarne.vercel.app/profile.jpg" />
-  <meta name="theme-color" content="#f3f2ec" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#0a0a0a" />
   <link rel="icon" type="image/png" href="avatar-favicon.png?v=3" />
   <link rel="apple-touch-icon" href="avatar-favicon.png?v=3" />
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('theme');
-        if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+        if (localStorage.getItem('theme') === 'light') document.documentElement.classList.remove('dark');
       } catch (e) {}
     })();
   </script>

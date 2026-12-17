@@ -260,9 +260,6 @@
 
   function initTheme() {
     $$('[data-theme-toggle]').forEach((btn) => btn.addEventListener('click', () => toggleTheme(btn)));
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-      try { if (!localStorage.getItem('theme')) setTheme(e.matches); } catch (_) {}
-    });
   }
 
   /* ───────────────────────── Scroll reveal ───────────────────────── */
