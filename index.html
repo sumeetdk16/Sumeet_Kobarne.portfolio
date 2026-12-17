@@ -66,6 +66,17 @@
 
   <a href="/" class="corner-logo" aria-label="Sumeet Kobarne — home"><span class="logo" data-logo></span></a>
 
+  <!-- ───────────── Intro: scroll gradient reveal (shown as the preloader leaves) ───────────── -->
+  <section class="intro-reveal" aria-label="Introduction" data-scroll-reveal='{"beforeColor":{"light":"#f7f3f0","dark":"#000000"},"gradient":{"light":["#f07a1e","#d9391f","#f07a1e","#f6f1e7"],"dark":["#d9391f","#f07a1e","#f6f1e7","#f07a1e","#d9391f"]},"afterColor":{"light":"#f3f2ec","dark":"#0a0a0a"},"scrollLength":2.5,"waveHeight":0.6,"waveWidth":0.25,"wavePosition":0.5,"softness":0.38,"grain":4,"smoothness":0.12,"fontSize":84,"tabletFontSize":68,"phoneFontSize":42,"afterContent":"#main-content"}'>
+    <div class="intro-text" data-sgr-before>
+      <div class="intro-text-inner">
+        <p class="intro-eyebrow">Hi, I’m</p>
+        <h2 class="intro-name"><span class="w" style="--i:1">Sumeet Kobarne<span class="intro-dot">.</span></span></h2>
+        <p class="intro-tag"><span class="w" style="--i:2">I build the things I <span class="intro-mark">wish existed.<svg class="intro-scribble" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16c38-7 86-11 140-10 52 1 101 5 152 2"/><path d="M60 21c46-4 98-5 150-3"/></svg></span></span></p>
+      </div>
+    </div>
+  </section>
+
   <main id="main-content" class="page">
 
     <!-- ───────────── Hero ───────────── -->
@@ -327,7 +338,7 @@
                   </span>
                   <span class="odometer"><span data-odometer></span>+</span>
                   <span class="v-say">Say hi</span>
-                  <span>peeps</span>
+                  <span>visitors</span>
                 </span>
                 <span class="sr-only" data-visitors-sr></span>
               </p>
@@ -382,6 +393,7 @@
     </symbol>
   </svg>
 
+  <script src="scroll-gradient-reveal.js" defer></script>
   <script src="koi-pond.js" defer></script>
   <script src="sand-garden.js" defer></script>
   <script src="main.js" defer></script>

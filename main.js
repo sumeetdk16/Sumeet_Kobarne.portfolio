@@ -799,7 +799,7 @@
   function initVisitors() {
     const pill = $('[data-visitors]');
     if (!pill) return;
-    const NS = 'sumeetkobarne-portfolio', KEY = 'visitors';
+    const NS = 'sumeetkobarne-portfolio', KEY = 'visitors', BASE = 700;
     const local = /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname);
     let first = false;
     try { first = !local && !localStorage.getItem('sk-visited'); } catch (e) {}
@@ -807,14 +807,14 @@
     getJSON(url).then((d) => {
       const raw = +d.value;
       if (!isFinite(raw) || raw <= 0) return;
-      const n = Math.max(700, Math.floor(raw / 100) * 100); // shown as "700+"
+      const n = BASE + raw; // 700 baseline + one per new browser
       try { localStorage.setItem('sk-visited', '1'); } catch (e) {}
       const odo = $('[data-odometer]', pill);
       const chars = n.toLocaleString('en-US').split('');
       odo.innerHTML = chars.map((ch) => (/\d/.test(ch)
         ? `<span class="odo-digit"><span class="odo-strip" data-d="${ch}">${'0123456789'.split('').map((x) => `<span>${x}</span>`).join('')}</span></span>`
         : `<span>${ch}</span>`)).join('');
-      $('[data-visitors-sr]', pill).textContent = `Say hi to ${n.toLocaleString('en-US')} peeps`;
+      $('[data-visitors-sr]', pill).textContent = `Say hi to ${n.toLocaleString('en-US')}+ visitors`;
       pill.classList.add('has-count');
       const roll = () => $$('.odo-strip', odo).forEach((s) => (s.style.transform = `translateY(${-10 * +s.dataset.d}%)`));
       if (reduceMotion.matches) roll();
@@ -1220,7 +1220,11 @@
   initCursor();
   initPet();
   $$('.social, .btn-primary, .btn-ghost, .pill-btn, .round-btn, .explore-pill, .p-card, .link-card').forEach((el) => el.addEventListener('pointerenter', Sound.hover));
-  runPreloader().then(() => revealAll());
+  runPreloader().then(() => {
+    // as the preloader slides up, let the intro (scroll gradient reveal) text rise in
+    requestAnimationFrame(() => root.classList.add('preloaded'));
+    revealAll();
+  });
 })();
 
 /* ---------- glass surface (bottom dock) ----------
