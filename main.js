@@ -769,18 +769,16 @@
     if (!av) return;
     const box = $('.av-quote', av), txt = $('.av-text', av);
     const quotes = [
-      ['i was created to create.', '#111', '#fff'],
-      ['i turn ideas into shipped products.', '#fff', '#111'],
-      ['always building something.', '#111', '#fff'],
-      ['code, coffee, repeat.', '#fff', '#111'],
-      ['small details, big difference.', '#111', '#fff']
+      ['i was created to create.'],
+      ['i turn ideas into shipped products.'],
+      ['always building something.'],
+      ['code, coffee, repeat.'],
+      ['small details, big difference.']
     ];
     let i = -1;
     const show = () => {
       i = (i + 1) % quotes.length;
       txt.textContent = quotes[i][0];
-      box.style.setProperty('--av-bg', quotes[i][1]);
-      box.style.setProperty('--av-fg', quotes[i][2]);
       box.classList.add('on');
     };
     const hide = () => box.classList.remove('on');

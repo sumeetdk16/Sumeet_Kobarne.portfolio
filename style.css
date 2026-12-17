@@ -1296,6 +1296,6 @@ a.link-card:hover { background: color-mix(in oklab, var(--secondary) 100%, trans
 
 /* avatar click quotes */
 .mx-avatar { user-select: none; -webkit-tap-highlight-color: transparent; }
-.av-quote { position: absolute; inset: 0; display: grid; place-items: center; padding: 18px; background: var(--av-bg, #111); color: var(--av-fg, #fff); text-align: center; opacity: 0; transform: scale(.9); pointer-events: none; transition: opacity .25s var(--ease), transform .35s var(--ease); }
+.av-quote { position: absolute; inset: 0; display: grid; place-items: center; padding: 18px; background: var(--bg); color: #e4630f; text-align: center; opacity: 0; transform: scale(.9); pointer-events: none; transition: opacity .25s var(--ease), transform .35s var(--ease); }
 .av-quote.on { opacity: 1; transform: none; }
-.av-text { font-size: 17px; line-height: 1.2; font-weight: 500; letter-spacing: -.01em; text-wrap: balance; }
+.av-text { font-size: 17px; line-height: 1.2; font-weight: 500; letter-spacing: -.01em; text-wrap: balance;  background-image: radial-gradient(ellipse 22% 38% at 12% 30%, #d9391f 0 62%, transparent 64%), radial-gradient(ellipse 26% 34% at 58% 70%, #d9391f 0 62%, transparent 64%), radial-gradient(ellipse 18% 30% at 88% 25%, #d9391f 0 62%, transparent 64%), radial-gradient(ellipse 16% 24% at 46% 48%, #f6f1e7 0 60%, transparent 62%), linear-gradient(115deg, #f07a1e, #f4a23c 45%, #f07a1e); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; }
