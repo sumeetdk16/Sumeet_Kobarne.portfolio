@@ -256,7 +256,7 @@
       c.uniform1f(u.uWidth, o.waveWidth);
       c.uniform1f(u.uCenter, o.wavePosition);
       c.uniform1f(u.uBand, Math.max(0.02, o.softness));
-      c.uniform1f(u.uGrain, o.grain);
+      c.uniform1f(u.uGrain, +themed(o.grain) || 0);
       c.drawArrays(c.TRIANGLES, 0, 3);
     }
 

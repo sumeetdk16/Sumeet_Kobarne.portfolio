@@ -192,15 +192,39 @@
     const S = ['.####.', '##..##', '##....', '.###..', '..###.', '....##', '##..##', '.####.'];
     let px = '';
     S.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') px += `M${3 + x} ${4 + y}h1v1h-1z`; }));
-    $$('[data-logo]').forEach((host) => {
-      host.innerHTML = `<svg viewBox="0 0 16 16" width="34" height="34" shape-rendering="crispEdges" aria-hidden="true">
-        <defs><linearGradient id="lg-sheen" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
-        </linearGradient></defs>
-        <rect class="lg-tile" x="0.5" y="0.5" width="15" height="15" rx="4.2" shape-rendering="geometricPrecision"/>
-        <rect class="lg-sheen" x="0.5" y="0.5" width="15" height="15" rx="4.2" fill="url(#lg-sheen)" shape-rendering="geometricPrecision"/>
-        <path class="lg-glyph" d="${px}"/>
-        <rect class="lg-cursor" x="10" y="10" width="3" height="2"/>
+    // Continuous-curvature "squircle" tile (smoother than a plain rx corner)
+    const tile = 'M4.8 0h6.4C14.6 0 16 1.4 16 4.8v6.4c0 3.4-1.4 4.8-4.8 4.8H4.8C1.4 16 0 14.6 0 11.2V4.8C0 1.4 1.4 0 4.8 0Z';
+    $$('[data-logo]').forEach((host, i) => {
+      const id = (n) => `lg-${n}-${i}`;
+      // 16-unit grid rendered at 32px → every logo pixel lands on exactly 2×2 device pixels
+      host.innerHTML = `<svg viewBox="0 0 16 16" width="32" height="32" aria-hidden="true">
+        <defs>
+          <clipPath id="${id('clip')}"><path d="${tile}"/></clipPath>
+          <linearGradient id="${id('sheen')}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="${id('rim')}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" class="lg-rim-a"/><stop offset=".5" class="lg-rim-b"/>
+          </linearGradient>
+          <pattern id="${id('scan')}" width="16" height="1" patternUnits="userSpaceOnUse">
+            <rect width="16" height=".5" fill="#fff" fill-opacity=".03"/>
+          </pattern>
+          <filter id="${id('glow')}" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation=".4"/>
+            <feComponentTransfer result="b"><feFuncA type="linear" slope=".55"/></feComponentTransfer>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <g clip-path="url(#${id('clip')})">
+          <path class="lg-tile" d="${tile}"/>
+          <rect class="lg-scan" width="16" height="16" fill="url(#${id('scan')})"/>
+          <rect width="16" height="16" fill="url(#${id('sheen')})"/>
+          <g shape-rendering="crispEdges">
+            <path class="lg-glyph" d="${px}" filter="url(#${id('glow')})"/>
+            <rect class="lg-cursor" x="10" y="10" width="3" height="2" filter="url(#${id('glow')})"/>
+          </g>
+        </g>
+        <path d="${tile}" fill="none" stroke="url(#${id('rim')})" stroke-width=".5" transform="translate(.25 .25) scale(.96875)"/>
       </svg>`;
     });
   }

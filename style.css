@@ -1191,16 +1191,29 @@ body { font-family: var(--font-body); font-feature-settings: normal; }
 .mx-footer .visitor-glass .visitor-inner > span:last-child { font-family: var(--font-serif); font-style: italic; font-size: 16px; margin-left: 6px; }
 
 /* ---------- logo: "S_" terminal tile ---------- */
-.corner-logo .logo { width: 34px; height: 34px; filter: none; }
-.logo .lg-tile { fill: var(--text); stroke: color-mix(in oklab, var(--text) 70%, transparent); stroke-width: .5; }
-.logo .lg-sheen { pointer-events: none; }
+.corner-logo .logo { width: 32px; height: 32px; filter: none; }
+.logo svg { display: block; overflow: visible; }
+/* light mode: ink tile, phosphor glyph (colors follow theme vars) */
+.logo .lg-tile { fill: var(--text); }
 .logo .lg-glyph { fill: var(--bg); }
 .logo .lg-cursor { fill: #22c55e; animation: lg-blink 1.1s steps(1) infinite; }
-.dark .logo .lg-cursor { fill: #4ade80; }
+.logo .lg-rim-a { stop-color: #fff; stop-opacity: .28; }
+.logo .lg-rim-b { stop-color: #fff; stop-opacity: .04; }
+/* dark mode: inverted paper tile, ink glyph, no bloom on dark-on-light */
+.dark .logo .lg-glyph { filter: none; }
+.dark .logo .lg-scan { display: none; }
+.dark .logo .lg-cursor { fill: #16a34a; filter: none; }
+.dark .logo .lg-rim-a { stop-color: #fff; stop-opacity: 1; }
+.dark .logo .lg-rim-b { stop-color: #000; stop-opacity: .03; }
 @keyframes lg-blink { 50% { opacity: 0; } }
-.corner-logo { filter: drop-shadow(0 4px 10px #0000002e); transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+.corner-logo {
+  filter: drop-shadow(0 1px 1px #0000002e) drop-shadow(0 6px 12px #00000024);
+  transition: transform .3s cubic-bezier(.34, 1.56, .64, 1);
+}
+.dark .corner-logo { filter: drop-shadow(0 1px 1px #00000066) drop-shadow(0 6px 14px #0000008c); }
 .corner-logo:hover { transform: rotate(-6deg) scale(1.08); }
 .corner-logo:hover .logo { transform: none; }
+.corner-logo:hover .lg-cursor, .corner-logo:focus-visible .lg-cursor { animation: none; }
 @media (prefers-reduced-motion: reduce) { .logo .lg-cursor { animation: none; } }
 
 /* ---------- preloader: always black ---------- */
