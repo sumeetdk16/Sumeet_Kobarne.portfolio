@@ -70,16 +70,27 @@
     'uniform float uBand;',
     'uniform float uGrain;',
     'float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }',
-    'vec3 ramp(float t){',
-    '  float seg = t * (uCount - 1.0);',
+    'vec3 lin(int j){',
     '  vec3 c = uCol[0];',
-    '  for (int i = 1; i < ' + MAX_COLORS + '; i++) {',
-    '    if (float(i) < uCount) {',
-    '      float k = clamp(seg - float(i - 1), 0.0, 1.0);',
-    '      c = mix(c, uCol[i], k);',
-    '    }',
-    '  }',
-    '  return c;',
+    '  for (int k = 0; k < ' + MAX_COLORS + '; k++) { if (k == j) c = uCol[k]; }',
+    '  return c * c;',
+    '}',
+    // one continuous Catmull-Rom curve through every stop (in linear light):
+    // no corners and no flat spots at the stops, so no visible seams
+    'vec3 ramp(float t){',
+    '  float n = uCount - 1.0;',
+    '  float seg = clamp(t, 0.0, 1.0) * n;',
+    '  float fi = min(floor(seg), n - 1.0);',
+    '  float f = seg - fi;',
+    '  int i = int(fi);',
+    '  int last = int(n);',
+    '  vec3 p0 = lin(i > 0 ? i - 1 : 0);',
+    '  vec3 p1 = lin(i);',
+    '  vec3 p2 = lin(i + 1);',
+    '  vec3 p3 = lin(i + 2 < last ? i + 2 : last);',
+    '  float f2 = f * f, f3 = f2 * f;',
+    '  vec3 c = 0.5 * ((2.0 * p1) + (-p0 + p2) * f + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * f2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * f3);',
+    '  return sqrt(clamp(c, 0.0, 1.0));',
     '}',
     'void main(){',
     '  vec2 uv = gl_FragCoord.xy / uRes;',
@@ -96,7 +107,10 @@
     '  float t = clamp((edge - uv.y) / max(uBand, 0.001), 0.0, 1.0);',
     '  t = t * t * (3.0 - 2.0 * t);',
     '  vec3 col = ramp(t);',
-    '  col += (hash(gl_FragCoord.xy + fract(uP * 97.0)) - 0.5) * (uGrain / 255.0);',
+    // triangular dither (always on) kills 8-bit banding; grain adds texture on top
+    '  vec2 sd = gl_FragCoord.xy + fract(uP * 97.0);',
+    '  float tri = hash(sd) + hash(sd + 17.31) - 1.0;',
+    '  col += tri * ((1.5 + uGrain) / 255.0);',
     '  gl_FragColor = vec4(col, 1.0);',
     '}'
   ].join('\n');
@@ -242,7 +256,7 @@
         colorList.forEach(function (c, i) { colors.set(toRGB(c), i * 3); });
         colorsFor = colorKey;
       }
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
       var w = Math.max(1, Math.round(canvas.clientWidth * dpr));
       var h = Math.max(1, Math.round(canvas.clientHeight * dpr));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
