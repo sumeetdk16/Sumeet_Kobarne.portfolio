@@ -1346,20 +1346,20 @@ a.link-card:hover { background: color-mix(in oklab, var(--secondary) 100%, trans
 .sgr-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .sgr-fade { position: absolute; inset: 0; opacity: 0; display: none; }
 .sgr-text { position: absolute; pointer-events: none; will-change: opacity, transform; font-size: var(--sgr-size, 56px); }
-.intro-text { font-family: var(--font-sans); color: #1a0f0b; text-wrap: balance; }
+.intro-text { font-family: var(--font-sans); color: #f5f5f4; text-wrap: balance; }
 .intro-text h2, .intro-text p { margin: 0; }
-.intro-eyebrow { font-size: max(15px, .22em); font-weight: 400; letter-spacing: -.01em; color: #8a7d75; margin-bottom: .35em !important; }
+.intro-eyebrow { font-size: max(15px, .22em); font-weight: 400; letter-spacing: -.01em; color: #8f8f8f; margin-bottom: .35em !important; }
 .intro-name { font-size: 1em; font-weight: 500; line-height: 1; letter-spacing: -.055em; }
 .intro-dot { color: #f07a1e; }
-.intro-tag { margin-top: .75em !important; font-size: max(15px, .22em); font-weight: 400; letter-spacing: -.01em; color: #8a7d75; }
+.intro-tag { margin-top: .75em !important; font-size: max(15px, .22em); font-weight: 400; letter-spacing: -.01em; color: #8f8f8f; }
 .intro-mark { position: relative; white-space: nowrap; }
 .intro-scribble { position: absolute; left: -3%; bottom: -.55em; width: 106%; height: .7em; overflow: visible; fill: none; stroke: #f07a1e; stroke-width: 2.2; stroke-linecap: round; }
 .intro-scribble path { stroke-dasharray: 320; stroke-dashoffset: 320; transition: stroke-dashoffset .9s cubic-bezier(.65, 0, .35, 1) .9s; }
 .intro-scribble path + path { stroke: #f4b63c; stroke-width: 1.6; transition-delay: 1.2s; }
 .preloaded .intro-scribble path { stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: reduce) { .intro-scribble path { transition: none; } }
-.dark .intro-text { color: #f5f5f4; }
-.dark .intro-eyebrow, .dark .intro-tag { color: #8f8f8f; }
+.dark .intro-text { color: #1a0f0b; }
+.dark .intro-eyebrow, .dark .intro-tag { color: #8a7d75; }
 /* quiet entrance once the greeting preloader has gone */
 .intro-text .w { display: inline-block; }
 .intro-eyebrow, .intro-text .w { opacity: 0; transform: translateY(.25em); filter: blur(6px); transition: opacity .8s var(--ease), transform 1s var(--ease), filter .8s var(--ease); transition-delay: calc(var(--i, 0) * .12s + .1s); }
@@ -1367,3 +1367,20 @@ a.link-card:hover { background: color-mix(in oklab, var(--secondary) 100%, trans
 @media (prefers-reduced-motion: reduce) { .intro-eyebrow, .intro-text .w { transition: none; transform: none; filter: none; } }
 /* page content that blurs in as the reveal completes (sits above the pinned stage) */
 .sgr-after-content { position: relative; z-index: 2; will-change: opacity, transform; }
+
+/* ---------- fixed chrome over the inverted intro (html.intro-on, set by scroll-gradient-reveal.js) ---------- */
+/* light theme → intro is dark, so logo + dock use the dark palette */
+html.intro-on:not(.dark) .corner-logo, html.intro-on:not(.dark) .dock-bar { --bg: #0a0a0a; --surface: #171717; --text: #fafafa; --muted: #d4d4d8; --border: #ffffff1a; }
+html.intro-on:not(.dark) .corner-logo { filter: drop-shadow(0 1px 1px #00000066) drop-shadow(0 6px 14px #0000008c); }
+html.intro-on:not(.dark) .dock-bar.cmdbar, html.intro-on:not(.dark) .dock-bar.glass { background: rgba(0,0,0,.25); border-color: rgba(255,255,255,.14); }
+html.intro-on:not(.dark) .dock button, html.intro-on:not(.dark) .dock-bar.glass .dock button { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.16); color: #f4f4f5; box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+html.intro-on:not(.dark) .dock button.on { background: #fafafa; color: #0a0a0a; }
+/* dark theme → intro is white, so logo + dock use the light palette */
+html.intro-on.dark .corner-logo, html.intro-on.dark .dock-bar { --bg: #f3f2ec; --surface: #ffffff; --text: #0a0a0a; --muted: #3f3f46; --border: #e5e5e5; }
+html.intro-on.dark .corner-logo { filter: drop-shadow(0 1px 1px #0000002e) drop-shadow(0 6px 12px #00000024); }
+html.intro-on.dark .logo .lg-rim-a { stop-color: #fff; stop-opacity: .28; }
+html.intro-on.dark .logo .lg-rim-b { stop-color: #fff; stop-opacity: .04; }
+html.intro-on.dark .dock-bar.cmdbar, html.intro-on.dark .dock-bar.glass { background: rgba(255,255,255,.55); border-color: rgba(0,0,0,.1); box-shadow: 0 4px 16px rgba(17,17,26,.08), 0 8px 24px rgba(17,17,26,.08); }
+html.intro-on.dark .dock button, html.intro-on.dark .dock-bar.glass .dock button { background: #ffffff; border-color: #e5e5e5; color: #0a0a0a; box-shadow: 0 1px 2px #0000000f, inset 0 -2px 0 #00000008; }
+html.intro-on.dark .dock button.on { background: #0a0a0a; color: #fafafa; }
+.corner-logo .logo .lg-tile, .corner-logo .logo .lg-glyph { transition: fill .3s; }

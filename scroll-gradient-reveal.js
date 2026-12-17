@@ -296,6 +296,9 @@
       place(beforeEl, before.base, 1 - out, -out * 24, out * 6);
       place(afterEl, after.base, inn, (1 - inn) * 24, (1 - inn) * 6);
       moveContent(inn);
+      // flag the intro as on screen so fixed chrome (logo, dock) can invert to match it
+      var onIntro = out < 0.5;
+      if (onIntro !== document.documentElement.classList.contains('intro-on')) document.documentElement.classList.toggle('intro-on', onIntro);
     }
 
     function setFontSize() {
