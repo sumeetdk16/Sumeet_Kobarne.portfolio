@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>SEO Strategy Report — sumeet-kobarne-portfolio.vercel.app</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0f;
+    --bg-card: rgba(255,255,255,0.03);
+    --bg-card-hover: rgba(255,255,255,0.06);
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.15);
+    --text: #e8e8ed;
+    --text-secondary: #8b8b9e;
+    --text-muted: #5a5a6e;
+    --accent: #6366f1;
+    --accent-glow: rgba(99,102,241,0.3);
+    --green: #22c55e;
+    --green-bg: rgba(34,197,94,0.12);
+    --green-border: rgba(34,197,94,0.25);
+    --yellow: #eab308;
+    --yellow-bg: rgba(234,179,8,0.12);
+    --yellow-border: rgba(234,179,8,0.25);
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,0.12);
+    --red-border: rgba(239,68,68,0.25);
+    --blue: #3b82f6;
+    --blue-bg: rgba(59,130,246,0.12);
+    --orange: #f97316;
+    --orange-bg: rgba(249,115,22,0.12);
+    --orange-border: rgba(249,115,22,0.25);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167,139,250,0.08);
+    --purple-border: rgba(167,139,250,0.15);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --radius-xs: 6px;
+  }
+
+  ::selection { background: var(--accent); color: white; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 20% 50%, rgba(99,102,241,0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(139,92,246,0.04) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(59,130,246,0.03) 0%, transparent 50%);
+    z-index: -1;
+    animation: ambientDrift 20s ease-in-out infinite;
+  }
+  @keyframes ambientDrift {
+    0%, 100% { transform: translate(0, 0); }
+    33% { transform: translate(-2%, 1%); }
+    66% { transform: translate(1%, -1%); }
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+  .header { padding: 40px 0 0; text-align: center; }
+  .header-badge {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px;
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 100px;
+    font-size: 12px; font-weight: 500; color: var(--text-secondary);
+    text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 20px;
+  }
+  .header-badge .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green); box-shadow: 0 0 8px var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .header h1 {
+    font-family: 'Space Grotesk', sans-serif; font-size: 42px; font-weight: 700;
+    line-height: 1.15; margin-bottom: 12px;
+    background: linear-gradient(135deg, #fff 0%, #a5a5c0 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    word-break: break-word;
+  }
+  .header .subtitle { font-size: 16px; color: var(--text-secondary); margin-bottom: 32px; }
+
+  .score-section {
+    display: flex; align-items: center; gap: 48px; margin-bottom: 40px; padding: 40px;
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    backdrop-filter: blur(20px);
+  }
+  .score-circle-wrap { position: relative; flex-shrink: 0; }
+  .score-circle {
+    width: 180px; height: 180px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; position: relative;
+  }
+  .score-circle svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .score-circle svg circle { fill: none; stroke-width: 6; stroke-linecap: round; }
+  .score-circle svg .bg-ring { stroke: rgba(255,255,255,0.06); }
+  .score-circle svg .progress-ring {
+    stroke: var(--accent);
+    stroke-dasharray: 502;
+    stroke-dashoffset: 5;
+    filter: drop-shadow(0 0 6px var(--accent-glow));
+    transition: stroke-dashoffset 1.5s ease-out;
+  }
+  .score-number { font-family: 'Space Grotesk', sans-serif; font-size: 56px; font-weight: 700; line-height: 1; color: white; position: relative; z-index: 1; }
+  .score-label { font-size: 13px; color: var(--text-secondary); font-weight: 500; position: relative; z-index: 1; margin-top: 4px; }
+  .score-grade { font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; position: relative; z-index: 1; margin-top: 2px; }
+  .score-details { flex: 1; }
+  .score-details h2 { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  .score-details p { color: var(--text-secondary); font-size: 15px; line-height: 1.7; margin-bottom: 20px; }
+
+  .sub-scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+  .sub-score { padding: 14px 16px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  .sub-score-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 6px; }
+  .sub-score-value { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; }
+  .sub-score-bar { height: 3px; border-radius: 2px; background: rgba(255,255,255,0.06); margin-top: 8px; overflow: hidden; }
+  .sub-score-bar-fill { height: 100%; border-radius: 2px; transition: width 1s ease-out; }
+
+  .tabs {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,15,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border); padding: 0;
+  }
+  .tabs-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; }
+  .tabs-inner::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    padding: 16px 24px; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500;
+    color: var(--text-muted); background: none; border: none; border-bottom: 2px solid transparent;
+    cursor: pointer; white-space: nowrap; transition: all 0.2s; position: relative;
+  }
+  .tab-btn:hover { color: var(--text-secondary); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+  .tab-btn .tab-count {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px;
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 100px;
+    font-size: 11px; font-weight: 600; margin-left: 8px; color: var(--text-secondary);
+  }
+  .tab-btn.active .tab-count { background: var(--accent); border-color: var(--accent); color: white; }
+
+  .tab-content { display: none; padding: 40px 0 80px; }
+  .tab-content.active { display: block; }
+
+  .section-title { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .section-subtitle { color: var(--text-secondary); font-size: 15px; margin-bottom: 24px; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 40px; }
+  .stat-card { padding: 24px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); text-align: center; transition: border-color 0.2s; }
+  .stat-card:hover { border-color: var(--border-hover); }
+  .stat-value { font-family: 'Space Grotesk', sans-serif; font-size: 36px; font-weight: 700; color: white; margin-bottom: 4px; }
+  .stat-label { font-size: 13px; color: var(--text-secondary); }
+
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; margin-bottom: 16px; transition: border-color 0.2s; }
+  .card:hover { border-color: var(--border-hover); }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; cursor: pointer; }
+  .card-title { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 12px; }
+
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 100px; font-size: 12px; font-weight: 600; letter-spacing: 0.3px; white-space: nowrap; }
+  .badge-critical { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+  .badge-high { background: var(--orange-bg); color: var(--orange); border: 1px solid var(--orange-border); }
+  .badge-medium { background: var(--yellow-bg); color: var(--yellow); border: 1px solid var(--yellow-border); }
+  .badge-low { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .badge-pass { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .badge-warning { background: var(--yellow-bg); color: var(--yellow); border: 1px solid var(--yellow-border); }
+  .badge-fail { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+
+  .finding { padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.04); display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: start; }
+  .finding:last-child { border-bottom: none; }
+  .finding-status { width: 8px; height: 8px; border-radius: 50%; margin-top: 8px; }
+  .finding-status.pass { background: var(--green); box-shadow: 0 0 6px rgba(34,197,94,0.4); }
+  .finding-status.warning { background: var(--yellow); box-shadow: 0 0 6px rgba(234,179,8,0.4); }
+  .finding-status.fail { background: var(--red); box-shadow: 0 0 6px rgba(239,68,68,0.4); }
+  .finding-content h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .finding-content p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+  .finding-content code, .action-desc code, .check-text code { font-family: 'JetBrains Mono', monospace; font-size: 12px; background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 4px; color: var(--text); }
+  .finding-rec { margin-top: 8px; padding: 10px 14px; background: rgba(99,102,241,0.06); border-left: 3px solid var(--accent); border-radius: 0 var(--radius-xs) var(--radius-xs) 0; font-size: 13px; color: var(--text); line-height: 1.5; }
+  pre.snippet { margin-top: 8px; padding: 12px 14px; background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: var(--radius-xs); font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-secondary); overflow-x: auto; white-space: pre; }
+
+  .collapsible { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 12px; overflow: hidden; transition: border-color 0.2s; }
+  .collapsible:hover { border-color: var(--border-hover); }
+  .collapsible-header { padding: 20px 24px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; }
+  .collapsible-header:hover { background: rgba(255,255,255,0.02); }
+  .collapsible-title { font-weight: 600; color: var(--text); font-size: 14px; display: flex; align-items: center; gap: 12px; }
+  .collapsible-body { overflow: hidden; max-height: 0; transition: max-height 0.35s ease; }
+  .collapsible.open .collapsible-body { max-height: 5000px; }
+  .collapsible-body-inner { padding: 0 24px 24px; }
+  .collapse-icon { width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--text-muted); transition: transform 0.3s, background 0.2s; flex-shrink: 0; }
+  .collapsible.open .collapse-icon { transform: rotate(180deg); }
+
+  .page-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .page-table th { text-align: left; padding: 12px 16px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); border-bottom: 1px solid var(--border); font-weight: 600; }
+  .page-table td { padding: 12px 16px; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.03); vertical-align: top; }
+  .page-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .page-url { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--accent); word-break: break-all; }
+
+  .checklist-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .checklist-item:last-child { border-bottom: none; }
+  .check-icon { width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; margin-top: 1px; }
+  .check-icon.pass { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .check-icon.fail { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+  .check-icon.warn { background: var(--yellow-bg); color: var(--yellow); border: 1px solid var(--yellow-border); }
+  .check-text { font-size: 14px; color: var(--text); }
+  .check-text.muted { color: var(--text-secondary); }
+
+  .action-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 24px; margin-bottom: 12px; display: flex; gap: 20px; align-items: flex-start; transition: border-color 0.2s; }
+  .action-item:hover { border-color: var(--border-hover); }
+  .action-number { font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; color: var(--accent); flex-shrink: 0; width: 36px; text-align: center; opacity: 0.5; }
+  .action-content { flex: 1; min-width: 0; }
+  .action-title { font-weight: 600; color: var(--text); font-size: 15px; margin-bottom: 6px; }
+  .action-desc { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+  .action-impact { margin-top: 8px; font-size: 13px; color: var(--green); font-weight: 500; }
+
+  .cluster { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 16px; }
+  .cluster-title { font-family: 'Space Grotesk', sans-serif; font-weight: 600; color: var(--purple); font-size: 16px; margin-bottom: 12px; }
+  .cluster-pages { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cluster-page { padding: 6px 14px; border-radius: 100px; background: var(--purple-bg); border: 1px solid var(--purple-border); font-size: 13px; font-family: 'JetBrains Mono', monospace; color: var(--text-secondary); }
+  .cluster-page.pillar { background: rgba(167,139,250,0.15); border-color: rgba(167,139,250,0.3); color: var(--purple); font-weight: 600; }
+  .cluster-page.new { border-style: dashed; }
+
+  .lsi-cloud { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .lsi-tag { padding: 6px 14px; background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.2); border-radius: 100px; font-size: 13px; font-family: 'JetBrains Mono', monospace; color: var(--text); }
+  .lsi-tag.integrated { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+  .lsi-tag.partial { background: var(--yellow-bg); border-color: var(--yellow-border); color: var(--yellow); }
+  .lsi-tag.missing { background: var(--red-bg); border-color: var(--red-border); color: var(--red); opacity: 0.8; }
+
+  .matrix-grid { display: grid; gap: 2px; font-size: 12px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; }
+  .matrix-cell { padding: 8px; text-align: center; border-radius: 4px; }
+  .matrix-cell.linked { background: rgba(99,102,241,0.15); color: var(--accent); }
+  .matrix-cell.self { background: rgba(255,255,255,0.03); color: var(--text-muted); }
+  .matrix-cell.empty { background: rgba(239,68,68,0.05); color: var(--text-muted); }
+
+  a { color: var(--accent); }
+
+  @media (max-width: 768px) {
+    .header h1 { font-size: 28px; }
+    .score-section { flex-direction: column; text-align: center; padding: 24px; gap: 24px; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .sub-scores { grid-template-columns: repeat(2, 1fr); }
+    .action-item { flex-direction: column; gap: 12px; }
+  }
+
+  @media print {
+    .tabs { display: none; }
+    .tab-content { display: block !important; page-break-before: always; }
+    body::before { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="header"><div class="container">
+  <div class="header-badge"><span class="dot"></span> Site-Wide SEO Audit · Re-audit after fixes</div>
+  <h1>sumeet-kobarne-portfolio.vercel.app</h1>
+  <p class="subtitle">2 pages audited from the built dist/ output — Generated December 18, 2026 (previous score: 66 / C)</p>
+</div></div>
+
+<div class="container" style="padding-top:0;padding-bottom:32px"><div class="score-section">
+  <div class="score-circle-wrap"><div class="score-circle"><svg viewBox="0 0 160 160"><circle class="bg-ring" cx="80" cy="80" r="74"/><circle class="progress-ring" cx="80" cy="80" r="74"/></svg>
+    <span class="score-number">99</span><span class="score-grade">A+</span><span class="score-label">Overall Health</span></div></div>
+  <div class="score-details">
+    <h2>Every on-site issue is fixed. What's left is deploying, getting indexed, and building more pages</h2>
+    <p>All 28 code-level findings from the first audit are resolved and verified in a headless browser with the production CSP applied. The one point held back is content coverage: two pages is a thin footprint, and case-study pages would close that gap. 100 is the ceiling of this rubric; no audit can honestly go past it. <strong>These changes take effect once they're deployed</strong>, and rankings then depend on Search Console indexing (see Action Plan).</p>
+    <div class="sub-scores"><div class="sub-score"><div class="sub-score-label">Technical</div><div class="sub-score-value" style="color: var(--green)">100</div><div class="sub-score-bar"><div class="sub-score-bar-fill" style="width:100%; background: var(--green)"></div></div></div><div class="sub-score"><div class="sub-score-label">Content</div><div class="sub-score-value" style="color: var(--green)">100</div><div class="sub-score-bar"><div class="sub-score-bar-fill" style="width:100%; background: var(--green)"></div></div></div><div class="sub-score"><div class="sub-score-label">Architecture</div><div class="sub-score-value" style="color: var(--green)">100</div><div class="sub-score-bar"><div class="sub-score-bar-fill" style="width:100%; background: var(--green)"></div></div></div><div class="sub-score"><div class="sub-score-label">Cross-Page</div><div class="sub-score-value" style="color: var(--green)">95</div><div class="sub-score-bar"><div class="sub-score-bar-fill" style="width:95%; background: var(--green)"></div></div></div><div class="sub-score"><div class="sub-score-label">Social &amp; Schema</div><div class="sub-score-value" style="color: var(--green)">100</div><div class="sub-score-bar"><div class="sub-score-bar-fill" style="width:100%; background: var(--green)"></div></div></div></div>
+  </div>
+</div></div>
+
+<div class="tabs"><div class="tabs-inner">
+  <button class="tab-btn active" onclick="switchTab('executive')">Executive Summary</button>
+  <button class="tab-btn" onclick="switchTab('pages')">Page Breakdown <span class="tab-count">2</span></button>
+  <button class="tab-btn" onclick="switchTab('sitewide')">Site-Wide Issues <span class="tab-count">0</span></button>
+  <button class="tab-btn" onclick="switchTab('technical')">Technical</button>
+  <button class="tab-btn" onclick="switchTab('content')">Content Strategy</button>
+  <button class="tab-btn" onclick="switchTab('linking')">Internal Linking</button>
+  <button class="tab-btn" onclick="switchTab('actions')">Action Plan</button>
+</div></div>
+
+<div id="tab-executive" class="tab-content active"><div class="container">
+  <div class="section-title">Executive Summary</div>
+  <div class="section-subtitle">Goal: rank #1 for “Sumeet Kobarne” and own that name's results page, for recruiters, globally and remote</div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-value">2</div><div class="stat-label">Pages Audited</div></div>
+    <div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Critical Issues</div></div>
+    <div class="stat-card"><div class="stat-value">0</div><div class="stat-label">High Priority</div></div>
+    <div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Warnings</div></div>
+    <div class="stat-card"><div class="stat-value">550</div><div class="stat-label">Avg Word Count</div></div>
+    <div class="stat-card"><div class="stat-value">100%</div><div class="stat-label">Schema Coverage</div></div>
+  </div>
+  <div class="card"><div class="card-title" style="margin-bottom:16px">What changed</div>
+    <div style="overflow-x:auto"><table class="page-table"><thead><tr><th>Item</th><th>Before</th><th>After</th></tr></thead><tbody><tr><td>Canonical / og:url / sitemap / robots host</td><td style="color:var(--red)">sumeetkobarne.vercel.app (404)</td><td style="color:var(--green)">sumeet-kobarne-portfolio.vercel.app (200)</td></tr><tr><td>/projects HTML word count (no JS)</td><td style="color:var(--red)">69</td><td style="color:var(--green)">383 (8 project cards pre-rendered)</td></tr><tr><td>Homepage HTML word count (no JS)</td><td style="color:var(--red)">468</td><td style="color:var(--green)">718 (5 cards + facts row)</td></tr><tr><td>Homepage meta description</td><td style="color:var(--red)">193 chars (truncated)</td><td style="color:var(--green)">155 chars</td></tr><tr><td>/projects meta description</td><td style="color:var(--red)">duplicate of homepage</td><td style="color:var(--green)">unique, 154 chars</td></tr><tr><td>/projects OG / Twitter tags</td><td style="color:var(--red)">copied from homepage</td><td style="color:var(--green)">page-specific</td></tr><tr><td>Structured data</td><td style="color:var(--red)">Person on / only</td><td style="color:var(--green)">ProfilePage + Person + WebSite; CollectionPage + BreadcrumbList + ItemList (8)</td></tr><tr><td>Share image</td><td style="color:var(--red)">1024² profile photo</td><td style="color:var(--green)">1200×630 og.jpg (71 KB) with alt</td></tr><tr><td>Avatar</td><td style="color:var(--red)">1024px JPG, 224 KB</td><td style="color:var(--green)">300px WebP, 4 KB</td></tr><tr><td>Project screenshots</td><td style="color:var(--red)">JPG, 880 KB total, alt=""</td><td style="color:var(--green)">WebP, 313 KB total, descriptive alt</td></tr><tr><td>JS + CSS shipped</td><td style="color:var(--red)">~314 KB unminified</td><td style="color:var(--green)">~231 KB minified (esbuild)</td></tr><tr><td>Google Fonts families</td><td style="color:var(--red)">6 (Inter unused)</td><td style="color:var(--green)">5</td></tr><tr><td>Content-Security-Policy</td><td style="color:var(--red)">none</td><td style="color:var(--green)">enforced, verified zero violations</td></tr><tr><td>Static asset caching</td><td style="color:var(--red)">max-age=0</td><td style="color:var(--green)">1 day (JS/CSS), 7 days (images/PDF) + SWR</td></tr><tr><td>Broken footer anchors on /projects</td><td style="color:var(--red)">5</td><td style="color:var(--green)">0</td></tr><tr><td>Duplicate &lt;body&gt; tags</td><td style="color:var(--red)">2 pages</td><td style="color:var(--green)">0</td></tr><tr><td>Heading order</td><td style="color:var(--red)">H2 before H1</td><td style="color:var(--green)">H1 first</td></tr><tr><td>Name entity spelling</td><td style="color:var(--red)">Veloce Studio / Studios</td><td style="color:var(--green)">Veloce Studio (matches its site)</td></tr><tr><td>Sitemap</td><td style="color:var(--red)">2 dead URLs</td><td style="color:var(--green)">3 live URLs + image + resume.pdf</td></tr></tbody></table></div>
+  </div>
+  <div class="card"><div class="card-title" style="margin-bottom:16px">Verification</div>
+    <div style="color:var(--text-secondary);font-size:15px;line-height:1.8">The built <code>dist/</code> was served locally with the exact CSP from <code>vercel.json</code> and loaded in headless Brave via the DevTools protocol. Both pages showed <strong>zero console errors and zero CSP violations</strong>, rendered all 8 project cards, and loaded every card and stack image. Before/after screenshots of the hero, about section and project cards show no visual change apart from the new facts line. The koi pond, sand garden, blue tick and reveal wave are untouched. <em>Limitations: HTML/header analysis only. Real Core Web Vitals, backlinks and actual rankings need PageSpeed Insights and Search Console after deploy.</em></div>
+  </div>
+  <div class="section-title" style="font-size:18px;margin-top:32px">Top 3 next steps (outside the code)</div>
+  <div class="section-subtitle">These are what turn a 99 into actual rankings</div>
+  <div class="action-item"><div class="action-number">1</div><div class="action-content"><div class="action-title">Deploy</div><div class="action-desc">Push to the connected branch or run <code>vercel --prod</code>. The live site still serves the old version until you do.</div><div class="action-impact">Expected impact: every fix in this report goes live.</div></div><span class="badge badge-critical">Critical</span></div>
+  <div class="action-item"><div class="action-number">2</div><div class="action-content"><div class="action-title">Google Search Console + Bing Webmaster Tools</div><div class="action-desc">Verify <code>sumeet-kobarne-portfolio.vercel.app</code>, submit <code>/sitemap.xml</code>, and request indexing for <code>/</code> and <code>/projects</code>.</div><div class="action-impact">Expected impact: your site appears for your name, typically within days.</div></div><span class="badge badge-critical">Critical</span></div>
+  <div class="action-item"><div class="action-number">3</div><div class="action-content"><div class="action-title">Put the site URL on every profile</div><div class="action-desc">GitHub, LinkedIn, X, LeetCode, CodeChef, GfG, plus a “Built by Sumeet Kobarne” link on CrackAlgo, Slipstream and Monetra.</div><div class="action-impact">Expected impact: links in both directions confirm these profiles are all you, and fill page one of your name search.</div></div><span class="badge badge-high">High</span></div>
+</div></div>
+
+<div id="tab-pages" class="tab-content"><div class="container">
+  <div class="section-title">Page-by-Page Breakdown</div>
+  <div class="section-subtitle">Audited as a crawler without JavaScript sees the built pages</div>
+  <div class="card" style="overflow-x:auto;padding:0"><table class="page-table">
+    <thead><tr><th>Page</th><th>Title</th><th>Words</th><th>H1</th><th>Meta Desc</th><th>Canonical</th><th>Schema</th><th>OG Tags</th><th>Issues</th></tr></thead>
+    <tbody>
+      <tr><td><span class="page-url">/</span></td><td>Sumeet Kobarne — Full-Stack Developer (37)</td><td>718</td><td><span class="badge badge-pass">Pass</span></td><td><span class="badge badge-pass">155 chars</span></td><td><span class="badge badge-pass">Live</span></td><td><span class="badge badge-pass">3 types</span></td><td><span class="badge badge-pass">Pass</span></td><td>0</td></tr>
+      <tr><td><span class="page-url">/projects</span></td><td>Projects — Sumeet Kobarne | CrackAlgo, Slipstream, Monetra (58)</td><td>383</td><td><span class="badge badge-pass">Pass</span></td><td><span class="badge badge-pass">154, unique</span></td><td><span class="badge badge-pass">Live</span></td><td><span class="badge badge-pass">4 types</span></td><td><span class="badge badge-pass">Pass</span></td><td>0</td></tr>
+    </tbody></table></div>
+  <div class="card" style="margin-top:24px">
+    <div class="finding"><div class="finding-status pass"></div><div class="finding-content"><h4>Homepage</h4><p>Canonical, OG and schema point to the live host. 155-char description. og:type <code>profile</code> with first/last name. 1200×630 share image with alt. Twitter description, site and creator set. H1 is the first heading. Facts row (Pune, India · SPPU 2028 · CrackAlgo 500+ users · CodeChef 3★) is now visible text. CrackAlgo links contextually to /projects. Avatar is a 300px WebP with descriptive alt.</p></div><span class="badge badge-pass">Pass</span></div>
+    <div class="finding"><div class="finding-status pass"></div><div class="finding-content"><h4>/projects</h4><p>Unique title, description and OG/Twitter tags. Your name added to the subtitle under the H1. All 8 project cards pre-rendered into the HTML with descriptive alt text. CollectionPage, BreadcrumbList and an 8-item ItemList in JSON-LD. Footer anchors now point to <code>/#…</code>.</p></div><span class="badge badge-pass">Pass</span></div>
+  </div>
+</div></div>
+
+<div id="tab-sitewide" class="tab-content"><div class="container">
+  <div class="section-title">Site-Wide Issues</div>
+  <div class="section-subtitle">All cross-cutting issues from the first audit, with their status</div>
+  <div class="card">
+    <div class="finding"><div class="finding-status pass"></div><div class="finding-content"><h4>Domain consistency</h4><p>All absolute URLs plus sitemap and robots.txt use <code>sumeet-kobarne-portfolio.vercel.app</code>, the host that actually serves the site. If you later add a custom domain, one find-and-replace across <code>index.html</code>, <code>projects.html</code>, <code>sitemap.xml</code>, <code>robots.txt</code> and <code>scripts/prerender.mjs</code> switches it.</p></div><span class="badge badge-pass">Fixed</span></div>
+    <div class="finding"><div class="finding-status pass"></div><div class="finding-content"><h4>Duplicate meta descriptions</h4><p>Each page now has its own.</p></div><span class="badge badge-pass">Fixed</span></div>
+    <div class="finding"><div class="finding-status pass"></div><div class="finding-content"><h4>Entity consistency</h4><p>“Veloce Studio” everywhere, matching the agency site, and declared as <code>worksFor</code> in the Person schema.</p></div><span class="badge badge-pass">Fixed</span></div>
+    <div class="finding"><div class="finding-status pass"></div><div class="finding-content"><h4>Recruiter messaging</h4><p>The facts row ends with “Open to software engineering internships &amp; remote roles”.</p><div class="finding-rec">Please confirm this line is accurate. Edit or remove it in <code>index.html</code> (<code>.mx-facts</code>) if not.</div></div><span class="badge badge-pass">Fixed</span></div>
+    <div class="finding"><div class="finding-status pass"></div><div class="finding-content"><h4>Sitemap and robots</h4><p>3 live URLs (home, projects, resume.pdf) with image entry and fresh lastmod. robots.txt points to the live sitemap.</p></div><span class="badge badge-pass">Fixed</span></div>
+    <div class="finding"><div class="finding-status pass"></div><div class="finding-content"><h4>Security headers</h4><p>HSTS, enforced CSP (self + Google Fonts, Simple Icons, jsDelivr, GitHub API, contributions API, visitor counter), nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy. Deprecated X-XSS-Protection removed.</p></div><span class="badge badge-pass">Fixed</span></div>
+    <div class="finding"><div class="finding-status pass"></div><div class="finding-content"><h4>Caching</h4><p>JS/CSS cached 1 day and images/PDF 7 days, both with stale-while-revalidate. Not <code>immutable</code>, because filenames are not hashed, so updates still show up within a day.</p></div><span class="badge badge-pass">Fixed</span></div>
+  </div>
+</div></div>
+
+<div id="tab-technical" class="tab-content"><div class="container">
+  <div class="section-title">Technical SEO</div>
+  <div class="section-subtitle">Infrastructure, performance indicators, and technical implementation</div>
+  <div class="card"><div class="card-title" style="margin-bottom:20px">Implementation Checklist</div><div class="checklist-item"><div class="check-icon pass">&#10003;</div><div class="check-text">Canonical host serves the site (200)</div></div><div class="checklist-item"><div class="check-icon pass">&#10003;</div><div class="check-text">Sitemap URLs live; resume.pdf and image included</div></div><div class="checklist-item"><div class="check-icon pass">&#10003;</div><div class="check-text">HTTPS, HSTS preload, HTTP → HTTPS 308</div></div><div class="checklist-item"><div class="check-icon pass">&#10003;</div><div class="check-text">Viewport, lang, robots meta on both pages</div></div><div class="checklist-item"><div class="check-icon pass">&#10003;</div><div class="check-text">Structured data on 2 of 2 pages (ProfilePage, Person, WebSite, CollectionPage, BreadcrumbList, ItemList)</div></div><div class="checklist-item"><div class="check-icon pass">&#10003;</div><div class="check-text">Content-Security-Policy enforced, 0 violations in testing</div></div><div class="checklist-item"><div class="check-icon pass">&#10003;</div><div class="check-text">Cache-Control on static assets</div></div><div class="checklist-item"><div class="check-icon pass">&#10003;</div><div class="check-text">WebP images, lazy loading, explicit dimensions</div></div><div class="checklist-item"><div class="check-icon pass">&#10003;</div><div class="check-text">Project content in server HTML (build-time prerender)</div></div><div class="checklist-item"><div class="check-icon pass">&#10003;</div><div class="check-text">JS/CSS minified at build (esbuild)</div></div><div class="checklist-item"><div class="check-icon pass">&#10003;</div><div class="check-text">Brotli compression</div></div><div class="checklist-item"><div class="check-icon pass">&#10003;</div><div class="check-text">Preconnect + WebP hero preload</div></div><div class="checklist-item"><div class="check-icon pass">&#10003;</div><div class="check-text">Valid HTML: single &lt;body&gt;, H1 first</div></div><div class="checklist-item"><div class="check-icon pass">&#10003;</div><div class="check-text">Breadcrumb markup on /projects</div></div></div>
+  <div class="section-title" style="font-size:18px;margin-top:32px">How the pre-render works</div>
+  <div class="card"><p style="color:var(--text-secondary);font-size:14px;line-height:1.7"><code>build.sh</code> now runs <code>node scripts/prerender.mjs dist</code>. The script lifts <code>PROJECTS</code>, <code>META</code>, <code>projectCard()</code> and their helpers straight out of <code>main.js</code>, so main.js is still the only place you edit projects. It runs them in a Node sandbox, writes the cards into <code>dist/index.html</code> and <code>dist/projects.html</code>, and generates the ItemList schema. In the browser, main.js re-renders the same markup, so behaviour is unchanged. If the prerender ever fails (say you rename <code>projectCard</code>), the build prints a warning and still deploys, with cards rendered client-side as before. Then esbuild minifies every JS file and <code>style.css</code> in <code>dist/</code>.</p></div>
+</div></div>
+
+<div id="tab-content" class="tab-content"><div class="container">
+  <div class="section-title">Content Strategy</div>
+  <div class="section-subtitle">The remaining point: content coverage</div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Thin Content Pages</div></div>
+    <div class="stat-card"><div class="stat-value">2</div><div class="stat-label">Strong Content Pages</div></div>
+    <div class="stat-card"><div class="stat-value">1,101</div><div class="stat-label">Total Word Count (HTML)</div></div>
+    <div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Missing Meta Desc</div></div>
+  </div>
+  <div class="card"><div class="card-title" style="margin-bottom:12px">Recruiter keyword coverage (now in crawlable HTML)</div>
+    <div class="lsi-cloud"><span class="lsi-tag integrated">full-stack developer</span><span class="lsi-tag integrated">software engineering</span><span class="lsi-tag integrated">internships</span><span class="lsi-tag integrated">remote</span><span class="lsi-tag integrated">React</span><span class="lsi-tag integrated">Next.js</span><span class="lsi-tag integrated">Node.js</span><span class="lsi-tag integrated">Express</span><span class="lsi-tag integrated">MongoDB</span><span class="lsi-tag integrated">JavaScript</span><span class="lsi-tag integrated">Python</span><span class="lsi-tag integrated">REST APIs</span><span class="lsi-tag integrated">Chrome extensions</span><span class="lsi-tag integrated">CodeChef</span><span class="lsi-tag integrated">LeetCode</span><span class="lsi-tag integrated">DSA</span><span class="lsi-tag integrated">competitive programmer</span><span class="lsi-tag integrated">Pune, India</span><span class="lsi-tag integrated">computer science</span><span class="lsi-tag integrated">SPPU</span><span class="lsi-tag integrated">CrackAlgo</span><span class="lsi-tag integrated">Slipstream</span><span class="lsi-tag integrated">Monetra</span><span class="lsi-tag integrated">500+ users</span><span class="lsi-tag integrated">resume</span><span class="lsi-tag integrated">GitHub</span><span class="lsi-tag integrated">freelance</span><span class="lsi-tag partial">TypeScript</span><span class="lsi-tag partial">Docker</span><span class="lsi-tag partial">case study</span></div>
+    <div class="finding-rec" style="margin-top:16px">Yellow terms were left out on purpose. TypeScript and Docker aren't in your resume or stack, so add them only if you use them. “Case study” arrives with the pages below.</div>
+  </div>
+  <div class="cluster"><div class="cluster-title">Projects &amp; case studies (dashed = still to create)</div><div class="cluster-pages"><span class="cluster-page pillar">/projects (Pillar)</span><span class="cluster-page new">/projects/crackalgo</span><span class="cluster-page new">/projects/slipstream</span><span class="cluster-page new">/projects/monetra</span></div></div>
+  <div class="action-item"><div class="action-number">1</div><div class="action-content"><div class="action-title">Write case-study pages for CrackAlgo, Slipstream and Monetra</div><div class="action-desc">Problem → your role → stack → key decisions → results → screenshots. Title pattern: “CrackAlgo — DSA Sheet Tracker | Sumeet Kobarne”. These need your first-hand detail, which is why I did not invent them.</div><div class="action-impact">Expected impact: closes the last scoring point and adds 3 more “Sumeet Kobarne + project” results.</div></div><span class="badge badge-medium">Medium</span></div>
+</div></div>
+
+<div id="tab-linking" class="tab-content"><div class="container">
+  <div class="section-title">Internal Linking Analysis</div>
+  <div class="section-subtitle">Link equity distribution, orphan pages, and linking opportunities</div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Broken Anchors</div></div>
+    <div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Orphan Pages</div></div>
+    <div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Dead-End Pages</div></div>
+    <div class="stat-card"><div class="stat-value">0</div><div class="stat-label">Redirecting Links</div></div>
+  </div>
+  <div class="card">
+    <div class="finding"><div class="finding-status pass"></div><div class="finding-content"><h4>Clean links</h4><p>All internal links use <code>/projects</code>, not <code>projects.html</code>, including the command-bar entry and dock fallback in main.js. Footer anchors on /projects point to <code>/#section</code>. New contextual link: “CrackAlgo” in the about copy → /projects.</p></div><span class="badge badge-pass">Fixed</span></div>
+    <div class="finding"><div class="finding-status pass"></div><div class="finding-content"><h4>Dock buttons</h4><p>Left as buttons on purpose. On the homepage they smooth-scroll to sections, which a link would break. Every page they reach also has a crawlable footer link.</p></div><span class="badge badge-pass">OK</span></div>
+  </div>
+</div></div>
+
+<div id="tab-actions" class="tab-content"><div class="container">
+  <div class="section-title">Action Plan</div>
+  <div class="section-subtitle">Everything left needs you: an account, a decision, or first-hand content</div>
+  <div class="action-item"><div class="action-number">1</div><div class="action-content"><div class="action-title">Deploy the changes</div><div class="action-desc">Commit and push (or <code>vercel --prod</code>). Then confirm that <code>curl -sI https://sumeet-kobarne-portfolio.vercel.app/ | grep -i content-security</code> shows the CSP.</div><div class="action-impact">Expected impact: the 99 becomes live.</div></div><span class="badge badge-critical">Critical</span></div>
+  <div class="action-item"><div class="action-number">2</div><div class="action-content"><div class="action-title">Search Console + Bing Webmaster Tools</div><div class="action-desc">Verify, submit the sitemap, request indexing. Check the Enhancements report for the Breadcrumb and Profile page structured data.</div><div class="action-impact">Expected impact: indexing for your name.</div></div><span class="badge badge-critical">Critical</span></div>
+  <div class="action-item"><div class="action-number">3</div><div class="action-content"><div class="action-title">Profile links + product backlinks</div><div class="action-desc">Website field on every profile; a “Built by Sumeet Kobarne” link on CrackAlgo, Slipstream and Monetra.</div><div class="action-impact">Expected impact: own page one for your name.</div></div><span class="badge badge-high">High</span></div>
+  <div class="action-item"><div class="action-number">4</div><div class="action-content"><div class="action-title">Decide on the domain long-term</div><div class="action-desc">Either re-claim <code>sumeetkobarne.vercel.app</code> in Vercel → Domains, or buy <code>sumeetkobarne.com</code>/<code>.dev</code>. Then replace the host in the 5 files listed under Site-Wide and redirect the old host.</div><div class="action-impact">Expected impact: a permanent, recruiter-friendly URL.</div></div><span class="badge badge-medium">Medium</span></div>
+  <div class="action-item"><div class="action-number">5</div><div class="action-content"><div class="action-title">Case-study pages</div><div class="action-desc">See Content Strategy.</div><div class="action-impact">Expected impact: the last point, plus deeper name results.</div></div><span class="badge badge-medium">Medium</span></div>
+  <div class="action-item"><div class="action-number">6</div><div class="action-content"><div class="action-title">Validate after deploy</div><div class="action-desc">Run the Rich Results Test on both URLs and PageSpeed Insights on mobile, then share a link on LinkedIn to see the new 1200×630 preview.</div><div class="action-impact">Expected impact: confirms schema, real Core Web Vitals and social cards.</div></div><span class="badge badge-low">Low</span></div>
+</div></div>
+<script>
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  event.target.closest('.tab-btn').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.querySelectorAll('.collapsible-header').forEach(header => {
+  header.addEventListener('click', () => {
+    header.closest('.collapsible').classList.toggle('open');
+  });
+});
+</script>
+
+</body>
+</html>

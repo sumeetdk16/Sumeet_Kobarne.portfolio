@@ -280,23 +280,22 @@
       el.style.transform = base + ' translateY(' + shift + 'px)';
       el.style.filter = blur > 0.05 ? 'blur(' + blur + 'px)' : 'none';
     }
-    // Optional page content that "becomes" the after state: it overlaps the last
-    // pinned screen, is held in place while the stage is pinned, and blurs in
-    // exactly like the after text. Once the stage unpins it scrolls normally.
+    // Optional page content that "becomes" the after state. It overlaps the pinned
+    // stage via a negative margin sized so its top reaches the viewport top exactly
+    // when the reveal completes; while it fades in it simply scrolls up into place.
+    // Nothing is moved from JS (no transform counter-scrolling, no blur): the
+    // browser scrolls it natively, so there is no one-frame lag / flicker.
     var content = o.afterContent ? document.querySelector(o.afterContent) : null;
     if (content) content.classList.add('sgr-after-content');
     function overlap() {
-      if (content) section.style.marginBottom = -stage.offsetHeight + 'px';
+      if (!content) return;
+      var stageH = stage.offsetHeight;
+      var total = Math.max(0, track.offsetHeight - stageH);
+      section.style.marginBottom = -(stageH + (1 - 0.85) * total) + 'px';
     }
     function moveContent(inn) {
       if (!content) return;
-      // how far below the viewport top the content's layout box currently sits
-      var hold = Math.max(0, track.getBoundingClientRect().bottom - stage.offsetHeight);
-      var shift = (1 - inn) * 24;
-      var blur = (1 - inn) * 6;
       content.style.opacity = String(inn);
-      content.style.transform = hold > 0 || shift > 0.05 ? 'translateY(' + (shift - hold) + 'px)' : '';
-      content.style.filter = blur > 0.05 ? 'blur(' + blur + 'px)' : '';
       content.style.pointerEvents = inn > 0.98 ? '' : 'none';
       // during the final hold, fade the flat stage away so the page's own
       // background takes over without a seam when the stage unpins

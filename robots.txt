@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sumeetkobarne.vercel.app/sitemap.xml
+Sitemap: https://sumeet-kobarne-portfolio.vercel.app/sitemap.xml

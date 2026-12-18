@@ -248,14 +248,302 @@
       x = r.left + r.width / 2;
       y = r.top + r.height / 2;
     }
-    const rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    const vt = document.startViewTransition(() => setTheme(next));
+    document.querySelectorAll('.theme-ink').forEach((c) => c.remove());
+    const mobile = matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+    const ink = makeInk(x, y, mobile);
+    const duration = mobile ? 1400 : 1800;
+    const vt = document.startViewTransition(() => {
+      setTheme(next);
+      // the canvas exists only in the new state, so it gets its own live
+      // view-transition layer painted above the revealed page
+      document.body.append(ink.canvas);
+    });
     vt.ready.then(() => {
-      root.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${rad}px at ${x}px ${y}px)`] },
-        { duration: 550, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::view-transition-new(root)' }
+      const anim = root.animate(
+        { clipPath: ink.frames },
+        { duration, easing: 'linear', pseudoElement: '::view-transition-new(root)' }
       );
+      const tick = () => {
+        if (!ink.canvas.isConnected || anim.playState === 'finished') return;
+        ink.draw(Math.min(1, (anim.currentTime || 0) / duration));
+        requestAnimationFrame(tick);
+      };
+      tick();
     }).catch(() => {});
+    vt.finished.finally(() => ink.canvas.remove());
+  }
+
+  /* Koi whirlpool: a drop lands on the toggle, and a school of koi (the pond
+     banner's fish) bursts out of it in a spiral. The new theme shows through the
+     wakes they leave behind; the wakes widen and merge until the old theme is
+     gone. The wakes are a keyframed path() clip on the new snapshot; the koi and
+     ripples are painted live on a canvas from the same trajectories. */
+  function makeInk(x, y, mobile) {
+    const { sin, cos, hypot, max, min, PI } = Math;
+    const TAU = PI * 2;
+    const w = innerWidth, h = innerHeight;
+    const far = hypot(max(x, w - x), max(y, h - y));
+    const smooth = (u) => { u = max(0, min(1, u)); return u * u * (3 - 2 * u); };
+    const canvas = document.createElement('canvas');
+    canvas.className = 'theme-ink';
+    canvas.setAttribute('aria-hidden', 'true');
+    const dpr = min(2, devicePixelRatio || 1);
+    canvas.width = Math.ceil(w * dpr);
+    canvas.height = Math.ceil(h * dpr);
+    const c = canvas.getContext('2d');
+    if (!c) return { canvas, frames: [], draw() {} };
+    c.scale(dpr, dpr);
+
+    // Same palette and markings as the koi pond banner (koi-pond.js defaults).
+    const PAL = ['#f6f1e7', '#f07a1e', '#d9391f', '#f4b63c', '#26262b'];
+    const WIDTHS = [0.46, 0.84, 1.0, 1.0, 0.92, 0.78, 0.6, 0.42, 0.27, 0.16];
+    const N = WIDTHS.length;
+    const KINDS = [
+      { base: 0, fin: 0, spots: [[2, 4, 0, 8, 0.085]] },
+      { base: 1, fin: 1, spots: [[0, 3, 1, 8, 0.07]] },
+      { base: 0, fin: 0, spots: [[1, 3, 0, 7, 0.08], [4, 3, 2, 8, 0.035]] },
+      { base: 3, fin: 3, spots: [[1, 1, 3, 6, 0.04]] },
+      { base: 2, fin: 0, spots: [[0, 2, 0, 2, 0.06], [0, 2, 5, 8, 0.05]] },
+    ];
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const mixWhite = (hex, k) => {
+      const n = parseInt(hex.slice(1), 16);
+      const ch = (v) => Math.round(v + (255 - v) * k);
+      return `rgb(${ch(n >> 16)},${ch((n >> 8) & 255)},${ch(n & 255)})`;
+    };
+
+    // Aim the school only along directions that cross the visible page,
+    // so a toggle in a corner doesn't send half the fish off-screen.
+    const probe = min(far * 0.5, 420);
+    const open = [];
+    for (let i = 0; i < 360; i++) {
+      const a = (i / 360) * TAU, px = x + cos(a) * probe, py = y + sin(a) * probe;
+      if (px > 20 && px < w - 20 && py > 20 && py < h - 20) open.push(a);
+    }
+    if (!open.length) for (let i = 0; i < 360; i++) open.push((i / 360) * TAU);
+    const COUNT = mobile ? 7 : 9;
+    const fish = Array.from({ length: COUNT }, (_, i) => {
+      const kind = KINDS[i % KINDS.length];
+      const spots = [];
+      for (const [col, n, from, to, big] of kind.spots) {
+        for (let q = 0; q < n; q++) {
+          spots.push({ i: Math.round(from + (to - from) * ((q + rnd() * 0.8) / n)), off: (rnd() - 0.5) * 1.5, r: big * (0.7 + rnd() * 0.6), col: PAL[col], sx: 1 + rnd() * 0.8 });
+        }
+      }
+      return {
+        a: open[Math.min(open.length - 1, Math.floor(open.length * (i + 0.2 + 0.6 * rnd()) / COUNT))],
+        len: (mobile ? 90 : 132) * (0.85 + rnd() * 0.35),
+        t0: (i / COUNT) * 0.22 + rnd() * 0.03, // released one after another, a pinwheel stream
+        spin: 0.9 + rnd() * 0.5,       // how hard it curls into the whirlpool
+        wake: 0.6 + rnd() * 0.35,      // how fast its wake spreads
+        ph: rnd() * TAU,
+        base: PAL[kind.base], fin: mixWhite(PAL[kind.fin], 0.25), spots,
+      };
+    });
+
+    // Where a fish is at time t: out from the toggle along a curling spiral.
+    const pos = (f, t) => {
+      const u = max(0, (t - f.t0) / (1 - f.t0));
+      const r = (far + 280) * u ** 1.3;
+      const th = f.a + f.spin * (r / far) + 0.2 * sin(u * 5 + f.ph) * smooth(u * 4);
+      return [x + cos(th) * r, y + sin(th) * r];
+    };
+
+    // clip-path keyframes: one wake per fish plus the pool at the toggle, the
+    // same command structure every frame so they interpolate.
+    const K = 30, DISC = 40, FRAMES = 60;
+    const f1 = (v) => v.toFixed(1);
+    // Closed smooth outline through pts (midpoint quadratics); every outline is
+    // wound the same way, or overlapping wakes would cancel out under nonzero.
+    const outline = (pts) => {
+      let area = 0;
+      for (let i = 0, n = pts.length; i < n; i++) {
+        const a = pts[i], b = pts[(i + 1) % n];
+        area += a[0] * b[1] - b[0] * a[1];
+      }
+      if (area < 0) pts.reverse();
+      const n = pts.length, mid = (i) => {
+        const a = pts[i % n], b = pts[(i + 1) % n];
+        return `${f1((a[0] + b[0]) / 2)} ${f1((a[1] + b[1]) / 2)}`;
+      };
+      let d = `M${mid(0)}`;
+      for (let i = 1; i <= n; i++) d += `Q${f1(pts[i % n][0])} ${f1(pts[i % n][1])} ${mid(i)}`;
+      return d + 'Z';
+    };
+    const frames = [];
+    for (let fi = 0; fi <= FRAMES; fi++) {
+      const t = fi / FRAMES;
+      let d = '';
+      for (const f of fish) {
+        const left = [], right = [];
+        const t1 = max(t, f.t0);
+        for (let k = 0; k < K; k++) {
+          const s0 = f.t0 + ((t1 - f.t0) * k) / (K - 1);
+          const p = pos(f, s0), q = pos(f, s0 + 0.004);
+          let tx = q[0] - p[0], ty = q[1] - p[1];
+          const len = hypot(tx, ty) || 1; tx /= len; ty /= len;
+          // older stretches of wake are wider; the newest tapers in behind the tail
+          const half = (2 + (t1 - s0) * far * 0.8 * f.wake) * smooth((K - 1 - k) / 4);
+          left.push([p[0] - ty * half, p[1] + tx * half]);
+          right.unshift([p[0] + ty * half, p[1] - tx * half]);
+        }
+        d += outline(left.concat(right));
+      }
+      // the pool: a small splash, then (late) a flood that finishes the job
+      const pool = max(28 * smooth(t * 9), (far + 40) * smooth((t - 0.5) / 0.5));
+      const disc = [];
+      for (let k = 0; k < DISC; k++) {
+        const a = (k / DISC) * TAU;
+        disc.push([x + cos(a) * pool, y + sin(a) * pool]);
+      }
+      d += outline(disc);
+      frames.push(`path(nonzero, "${d}")`);
+    }
+
+    function smoothPath(pts, start) {
+      const n = pts.length / 2;
+      start ? c.moveTo(pts[0], pts[1]) : c.lineTo(pts[0], pts[1]);
+      for (let i = 1; i < n - 1; i++) c.quadraticCurveTo(pts[i * 2], pts[i * 2 + 1], (pts[i * 2] + pts[i * 2 + 2]) / 2, (pts[i * 2 + 1] + pts[i * 2 + 3]) / 2);
+      c.lineTo(pts[n * 2 - 2], pts[n * 2 - 1]);
+    }
+
+    // Spine points come from the fish's own trajectory (see spineAt), so the
+    // body bends exactly through the curve it is swimming.
+    function drawKoi(f, spine, t) {
+      const L = f.len, hw = L * 0.108;
+      const sp = spine.slice(), nx = [];
+      const phase = t * 38 + f.ph, amp = L * 0.045;
+      for (let i = 0; i < N; i++) {
+        const a = max(0, i - 1), b = min(N - 1, i + 1);
+        let tx = sp[a * 2] - sp[b * 2], ty = sp[a * 2 + 1] - sp[b * 2 + 1];
+        const d = hypot(tx, ty) || 1; tx /= d; ty /= d;
+        nx.push(-ty, tx);
+        const off = sin(phase - i * 0.62) * amp * (0.12 + (i / (N - 1)) ** 1.6 * 1.6);
+        sp[i * 2] -= ty * off; sp[i * 2 + 1] += tx * off;
+      }
+      const hd = hypot(sp[0] - sp[2], sp[1] - sp[3]) || 1;
+      const dirx = (sp[0] - sp[2]) / hd, diry = (sp[1] - sp[3]) / hd;
+      const left = [], right = [];
+      for (let i = 0; i < N; i++) {
+        const ww = hw * WIDTHS[i];
+        left.push(sp[i * 2] + nx[i * 2] * ww, sp[i * 2 + 1] + nx[i * 2 + 1] * ww);
+        right.unshift(sp[i * 2] - nx[i * 2] * ww, sp[i * 2 + 1] - nx[i * 2 + 1] * ww);
+      }
+      const noseX = sp[0] + dirx * L * 0.075, noseY = sp[1] + diry * L * 0.075;
+      const body = () => {
+        c.beginPath();
+        smoothPath(left, true);
+        smoothPath(right, false);
+        c.quadraticCurveTo(noseX - nx[0] * hw * 0.42, noseY - nx[1] * hw * 0.42, noseX, noseY);
+        c.quadraticCurveTo(noseX + nx[0] * hw * 0.42, noseY + nx[1] * hw * 0.42, left[0], left[1]);
+        c.closePath();
+      };
+      const li = N - 1;
+      const ta = Math.atan2(sp[li * 2 + 1] - sp[li * 2 - 1], sp[li * 2] - sp[li * 2 - 2]) + sin(phase - N * 0.62 - 0.5) * 0.5;
+      const tail = () => {
+        const bx = sp[li * 2], by = sp[li * 2 + 1], tl = L * 0.27;
+        c.beginPath();
+        c.moveTo(bx + nx[li * 2] * hw * 0.16, by + nx[li * 2 + 1] * hw * 0.16);
+        c.quadraticCurveTo(bx + cos(ta + 0.7) * tl * 0.5, by + sin(ta + 0.7) * tl * 0.5, bx + cos(ta + 0.46) * tl, by + sin(ta + 0.46) * tl);
+        c.quadraticCurveTo(bx + cos(ta) * tl * 0.72, by + sin(ta) * tl * 0.72, bx + cos(ta) * tl * 0.5, by + sin(ta) * tl * 0.5);
+        c.quadraticCurveTo(bx + cos(ta) * tl * 0.72, by + sin(ta) * tl * 0.72, bx + cos(ta - 0.46) * tl, by + sin(ta - 0.46) * tl);
+        c.quadraticCurveTo(bx + cos(ta - 0.7) * tl * 0.5, by + sin(ta - 0.7) * tl * 0.5, bx - nx[li * 2] * hw * 0.16, by - nx[li * 2 + 1] * hw * 0.16);
+        c.closePath();
+      };
+      const finAt = (i, side, len, spread) => {
+        const bx = sp[i * 2] + nx[i * 2] * hw * WIDTHS[i] * 0.85 * side, by = sp[i * 2 + 1] + nx[i * 2 + 1] * hw * WIDTHS[i] * 0.85 * side;
+        const back = Math.atan2(sp[i * 2 + 3] - sp[i * 2 + 1], sp[i * 2 + 2] - sp[i * 2]);
+        const a = back - side * (spread + sin(phase * 0.5 + side) * 0.18);
+        const ex = bx + cos(a) * len, ey = by + sin(a) * len;
+        const ox = -sin(a) * len * 0.34, oy = cos(a) * len * 0.34;
+        c.beginPath();
+        c.moveTo(bx, by);
+        c.quadraticCurveTo((bx + ex) / 2 + ox, (by + ey) / 2 + oy, ex, ey);
+        c.quadraticCurveTo((bx + ex) / 2 - ox * 0.5, (by + ey) / 2 - oy * 0.5, bx, by);
+        c.fill();
+      };
+      // soft shadow under the fish
+      c.save(); c.translate(6, 9); c.fillStyle = 'rgba(0,0,0,.22)'; body(); c.fill(); tail(); c.fill(); c.restore();
+      // fins and tail
+      c.globalAlpha = 0.8;
+      c.fillStyle = f.fin;
+      tail(); c.fill();
+      finAt(2, 1, L * 0.2, 0.75); finAt(2, -1, L * 0.2, 0.75);
+      finAt(5, 1, L * 0.1, 0.6); finAt(5, -1, L * 0.1, 0.6);
+      c.globalAlpha = 1;
+      // body and markings
+      c.fillStyle = f.base; body(); c.fill();
+      c.save(); body(); c.clip();
+      for (const p of f.spots) {
+        const pi = max(0, min(N - 1, p.i)), pw = hw * WIDTHS[pi];
+        c.fillStyle = p.col;
+        c.beginPath();
+        c.ellipse(sp[pi * 2] + nx[pi * 2] * pw * p.off * 0.6, sp[pi * 2 + 1] + nx[pi * 2 + 1] * pw * p.off * 0.6,
+          L * p.r * p.sx, L * p.r, Math.atan2(nx[pi * 2], -nx[pi * 2 + 1]), 0, TAU);
+        c.fill();
+      }
+      // rounded shading: darker flanks, a light ridge along the back
+      c.lineCap = c.lineJoin = 'round';
+      c.strokeStyle = 'rgba(0,0,0,.22)'; c.lineWidth = hw * 0.5; body(); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.3)';
+      c.beginPath(); c.moveTo(sp[0], sp[1]);
+      for (let i = 1; i < 6; i++) c.lineTo(sp[i * 2], sp[i * 2 + 1]);
+      c.stroke();
+      c.restore();
+      // eyes
+      c.fillStyle = '#1b1b1f';
+      for (const s of [1, -1]) {
+        c.beginPath();
+        c.arc(sp[0] + dirx * L * 0.015 + nx[0] * hw * 0.5 * s, sp[1] + diry * L * 0.015 + nx[1] * hw * 0.5 * s, L * 0.016, 0, TAU);
+        c.fill();
+      }
+    }
+
+    // Walk back along the trajectory to lay the body out at even spacing.
+    function spineAt(f, t) {
+      const seg = f.len * 0.085, out = [];
+      let [px, py] = pos(f, t), acc = 0, s0 = t;
+      out.push(px, py);
+      while (out.length < N * 2 && s0 > f.t0) {
+        s0 -= 0.0015;
+        const [qx, qy] = pos(f, s0);
+        acc += hypot(qx - px, qy - py);
+        px = qx; py = qy;
+        if (acc >= seg) { out.push(qx, qy); acc = 0; }
+      }
+      // still emerging from the toggle: tuck the rest of the body in behind
+      while (out.length < N * 2) out.push(px, py);
+      return out;
+    }
+
+    function draw(t) {
+      c.clearRect(0, 0, w, h);
+      // ripples where the drop lands
+      c.lineWidth = 1.5;
+      for (let k = 0; k < 3; k++) {
+        const age = t - k * 0.07;
+        if (age <= 0 || age > 0.4) continue;
+        c.strokeStyle = `rgba(140,140,140,${(0.55 * (1 - age / 0.4)).toFixed(3)})`;
+        c.beginPath();
+        c.arc(x, y, 14 + age * 520, 0, TAU);
+        c.stroke();
+      }
+      const fade = smooth((1 - t) * 8);
+      for (const f of fish) {
+        const [hx, hy] = pos(f, t);
+        const out = f.len * 1.5;
+        if (hx < -out || hx > w + out || hy < -out || hy > h + out) continue;
+        const emerge = smooth(hypot(hx - x, hy - y) / (f.len * 0.9));
+        if (emerge * fade < 0.01) continue;
+        c.save();
+        c.globalAlpha = emerge * fade;
+        drawKoi(f, spineAt(f, t), t);
+        c.restore();
+      }
+    }
+
+    return { canvas, frames, draw };
   }
 
   function initTheme() {
@@ -333,7 +621,7 @@
     const tag = p.url ? `a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"` : 'div';
     const close = p.url ? 'a' : 'div';
     const cover = p.shot
-      ? `<span class="p-shot"><img src="images/projects/${p.shot}.jpg" alt="" loading="lazy" width="960" height="600" /></span>`
+      ? `<span class="p-shot"><img src="images/projects/${p.shot}.webp" alt="${esc(p.name)}${p.sub ? ` — ${esc(p.sub)}` : ''}, by Sumeet Kobarne" loading="lazy" width="960" height="600" /></span>`
       : `<span class="p-art">${ART[p.art] || ART.code}</span>`;
     return `<${tag} class="p-card" data-reveal data-y="18" data-delay="${((i % 2) * 0.06).toFixed(2)}">
       <div class="p-cover">
@@ -593,7 +881,7 @@
       <div class="pv-card">
         <div class="pv-cover"></div>
         <div class="pv-body">
-          <img class="pv-avatar" src="profile.jpg" alt="" />
+          <img class="pv-avatar" src="profile.webp" alt="" />
           <div class="pv-name">Sumeet Kobarne <small>He/Him</small></div>
           <div class="pv-handle">Full-Stack Developer · CS @ SPPU</div>
           <p class="pv-bio">Building with React, Next.js & Node.js. CodeChef 3★ · 920+ DSA problems solved.</p>
@@ -604,7 +892,7 @@
       <div class="pv-card">
         <div class="pv-cover gh"></div>
         <div class="pv-body">
-          <img class="pv-avatar" src="${p && p.avatar ? esc(p.avatar) : 'profile.jpg'}" alt="" />
+          <img class="pv-avatar" src="${p && p.avatar ? esc(p.avatar) : 'profile.webp'}" alt="" />
           <div class="pv-name">Sumeet Kobarne <small>${GH_USER}</small></div>
           <p class="pv-bio">${esc((p && p.bio) || 'Building strong fundamentals through code. Learning, improving, and shipping consistently.')}</p>
           <div class="pv-stats">
@@ -962,7 +1250,7 @@
       { g: 'Actions', l: 'Say hi', sub: 'send a message', ico: I.mail, act: () => open('say-hi') },
       { g: 'Actions', l: 'Copy email', sub: EMAIL, ico: I.copy, act: async () => { await copy(EMAIL); toast('Email copied'); } },
       { g: 'Pages', l: 'Home', ico: I.home, href: isHome ? '#home' : '/' },
-      { g: 'Pages', l: 'All projects', ico: I.box, href: 'projects.html' },
+      { g: 'Pages', l: 'All projects', ico: I.box, href: '/projects' },
       { g: 'Pages', l: 'Resume', sub: 'PDF', ico: I.file, href: 'resume.pdf', ext: true },
       ...[['Projects', 'projects'], ['Tech stack', 'tech-stack'], ['Experience', 'experience'], ['Freelance work', 'freelance'], ['Education', 'education'], ['Problem solving', 'problem-solving'], ['GitHub activity', 'github-activity']]
         .map(([l, id]) => ({ g: 'Info', l, ico: I.hash, href: sec(id) })),
@@ -1108,7 +1396,7 @@
       Sound.click();
       close();
       if (where === 'resume') return window.open('resume.pdf', '_blank', 'noopener');
-      if (where === 'projects' && !isHome) return (location.href = 'projects.html');
+      if (where === 'projects' && !isHome) return (location.href = '/projects');
       const el = document.getElementById(where);
       if (el) el.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
       else location.href = '/#' + where;
