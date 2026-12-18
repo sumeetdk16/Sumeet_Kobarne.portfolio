@@ -919,6 +919,11 @@ body { font-family: var(--font-body); font-feature-settings: normal; }
 .round-btn:active { transform: scale(.92); }
 .t-sun, .dark .t-moon { display: none; }
 .dark .t-sun { display: block; }
+/* the icon that arrives rolls in: the sun spins up, the moon swings round */
+[data-theme-toggle] svg { animation: t-in .7s cubic-bezier(.34, 1.56, .64, 1) both; }
+.dark [data-theme-toggle] .t-sun { animation-name: t-in-sun; }
+@keyframes t-in { from { transform: rotate(-110deg) scale(.3); opacity: 0; } }
+@keyframes t-in-sun { from { transform: rotate(180deg) scale(.2); opacity: 0; } }
 .round-btn .snd-off, .round-btn[aria-pressed="false"] .snd-on { display: none; }
 .round-btn[aria-pressed="false"] .snd-off { display: block; }
 .mx-id .status-pill { display: inline-flex; align-items: baseline; gap: 6px; margin-left: auto; margin-bottom: 30px; padding: 0 0 3px; border: 0; border-radius: 0; background: none; font-family: var(--font-serif); font-style: italic; font-size: 20px; font-weight: 400; line-height: 1; letter-spacing: .005em; color: var(--text); position: relative; transition: color .3s; }

@@ -181,8 +181,29 @@
       o.start(t);
       o.stop(t + dur + 0.02);
     };
+    // a drop hitting water: a sine "bloop" whose pitch shoots up, then a
+    // smaller bubble just after
+    const bloop = (at, f0, f1, vol, dur) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f0, at);
+      o.frequency.exponentialRampToValueAtTime(f1, at + dur);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(vol, at + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.connect(g).connect(ctx.destination);
+      o.start(at);
+      o.stop(at + dur + 0.02);
+    };
+    const plop = () => {
+      if (!enabled || !unlocked || !ctx || reduceMotion.matches) return;
+      const t = ctx.currentTime;
+      bloop(t, 260, 1250, 0.09, 0.09);
+      bloop(t + 0.11, 700, 1900, 0.03, 0.05);
+      bloop(t + 0.2, 950, 2300, 0.018, 0.04);
+    };
     const setEnabled = (on) => { enabled = on; try { localStorage.setItem('sound', on ? 'on' : 'off'); } catch (e) {} };
-    return { blip, hover: () => blip(880, 0.022, 0.05), click: () => blip(520, 0.045, 0.08, 'triangle'), get enabled() { return enabled; }, setEnabled };
+    return { blip, hover: () => blip(880, 0.022, 0.05), click: () => blip(520, 0.045, 0.08, 'triangle'), plop, get enabled() { return enabled; }, setEnabled };
   })();
 
   /* ───────────────────────── Pixel "S" logo ───────────────────────── */
@@ -239,8 +260,8 @@
   }
 
   function toggleTheme(origin) {
-    Sound.click();
     const next = !isDark();
+    Sound.plop();
     if (!document.startViewTransition || reduceMotion.matches) return setTheme(next);
     let x = innerWidth / 2, y = innerHeight / 2;
     if (origin) {
@@ -250,8 +271,8 @@
     }
     document.querySelectorAll('.theme-ink').forEach((c) => c.remove());
     const mobile = matchMedia('(max-width: 767px), (pointer: coarse)').matches;
-    const ink = makeInk(x, y, mobile);
     const duration = mobile ? 1400 : 1800;
+    const ink = makeInk(x, y, mobile, next);
     const vt = document.startViewTransition(() => {
       setTheme(next);
       // the canvas exists only in the new state, so it gets its own live
@@ -278,7 +299,7 @@
      wakes they leave behind; the wakes widen and merge until the old theme is
      gone. The wakes are a keyframed path() clip on the new snapshot; the koi and
      ripples are painted live on a canvas from the same trajectories. */
-  function makeInk(x, y, mobile) {
+  function makeInk(x, y, mobile, toDark) {
     const { sin, cos, hypot, max, min, PI } = Math;
     const TAU = PI * 2;
     const w = innerWidth, h = innerHeight;
@@ -386,15 +407,19 @@
     };
     const tailSwing = (f, when) => sin(when * 38 + f.ph - (N - 1) * 0.62) * f.len * 0.045 * 1.72;
     const f1 = (v) => v.toFixed(1);
-    // Closed smooth outline through pts (midpoint quadratics); every outline is
-    // wound the same way, or overlapping wakes would cancel out under nonzero.
-    const outline = (pts) => {
+    // Every outline is wound the same way, or overlapping wakes would cancel
+    // out under nonzero.
+    const orient = (pts) => {
       let area = 0;
       for (let i = 0, n = pts.length; i < n; i++) {
         const a = pts[i], b = pts[(i + 1) % n];
         area += a[0] * b[1] - b[0] * a[1];
       }
       if (area < 0) pts.reverse();
+      return pts;
+    };
+    // Closed smooth outline through pts (midpoint quadratics), as path data.
+    const outline = (pts) => {
       const n = pts.length, mid = (i) => {
         const a = pts[i % n], b = pts[(i + 1) % n];
         return `${f1((a[0] + b[0]) / 2)} ${f1((a[1] + b[1]) / 2)}`;
@@ -403,10 +428,22 @@
       for (let i = 1; i <= n; i++) d += `Q${f1(pts[i % n][0])} ${f1(pts[i % n][1])} ${mid(i)}`;
       return d + 'Z';
     };
+    // The same outline traced on a canvas context, from a flat [x, y, ...] list.
+    const trace = (g, a) => {
+      const n = a.length / 2;
+      const mx = (i) => (a[(i % n) * 2] + a[((i + 1) % n) * 2]) / 2;
+      const my = (i) => (a[(i % n) * 2 + 1] + a[((i + 1) % n) * 2 + 1]) / 2;
+      g.moveTo(mx(0), my(0));
+      for (let i = 1; i <= n; i++) g.quadraticCurveTo(a[(i % n) * 2], a[(i % n) * 2 + 1], mx(i), my(i));
+      g.closePath();
+    };
     const frames = [];
+    const shapes = []; // per frame: flat point lists, kept so the canvas can follow the clip exactly
     for (let fi = 0; fi <= FRAMES; fi++) {
       const t = fi / FRAMES;
       let d = '';
+      const frame = [];
+      const add = (pts) => { orient(pts); d += outline(pts); frame.push(Float32Array.from(pts.flat())); };
       for (const f of fish) {
         const left = [], right = [];
         const t1 = max(f.t0, walk(f, t, f.len * BODY, -1)); // where the tail is now
@@ -427,7 +464,7 @@
           left.push([cx - ty * half, cy + tx * half]);
           right.unshift([cx + ty * half, cy - tx * half]);
         }
-        d += outline(left.concat(right));
+        add(left.concat(right));
       }
       // the pool: a small splash, then (late) a flood that finishes the job
       const pool = max(28 * smooth(t * 9), (far + 40) * smooth((t - 0.5) / 0.5));
@@ -436,9 +473,23 @@
         const a = (k / DISC) * TAU;
         disc.push([x + cos(a) * pool, y + sin(a) * pool]);
       }
-      d += outline(disc);
+      add(disc);
       frames.push(`path(nonzero, "${d}")`);
+      shapes.push(frame);
     }
+
+    // The clip as the browser draws it at time t: a linear blend of the two
+    // nearest keyframes, which is exactly how path() keyframes interpolate.
+    const water = (g, t) => {
+      const ft = max(0, min(1, t)) * FRAMES, i = min(FRAMES - 1, Math.floor(ft)), k = ft - i;
+      const A = shapes[i], B = shapes[i + 1];
+      for (let o = 0; o < A.length; o++) {
+        const a = A[o], b = B[o];
+        const m = new Float32Array(a.length);
+        for (let j = 0; j < a.length; j++) m[j] = a[j] + (b[j] - a[j]) * k;
+        trace(g, m);
+      }
+    };
 
     function smoothPath(pts, start) {
       const n = pts.length / 2;
@@ -556,18 +607,74 @@
       return out;
     }
 
+    // Inner shadow lives on a small offscreen pair: the old page's surface
+    // overhangs the new one, so the parted water reads as having depth.
+    const SC = mobile ? 0.35 : 0.5;
+    const SW = Math.ceil(w * SC), SH = Math.ceil(h * SC);
+    const mk = (cw, ch) => { const o = document.createElement('canvas'); o.width = cw; o.height = ch; return [o, o.getContext('2d')]; };
+    const [outC, outG] = mk(SW, SH), [shC, shG] = mk(SW, SH);
+    // The water region as a bitmap. Erasing with the path itself
+    // (destination-out fill) leaves seams along the overlapping wakes in
+    // Chrome; compositing against a plainly filled mask does not.
+    const [maskC, maskG] = mk(canvas.width, canvas.height), [lipC, lipG] = mk(canvas.width, canvas.height);
+    const shade = toDark ? 'rgba(0,0,0,.7)' : 'rgba(20,16,10,.38)';
+
+    function surface(t) {
+      if (t >= 0.995 || !maskG || !lipG || !outG || !shG) return;
+      maskG.setTransform(dpr, 0, 0, dpr, 0, 0);
+      maskG.clearRect(0, 0, w, h);
+      maskG.fillStyle = '#000';
+      maskG.beginPath(); water(maskG, t); maskG.fill();
+      // meniscus: a bright lip right on the edge, falling off into a faint
+      // shadow on the old side
+      lipG.setTransform(dpr, 0, 0, dpr, 0, 0);
+      lipG.globalCompositeOperation = 'source-over';
+      lipG.clearRect(0, 0, w, h);
+      lipG.lineJoin = 'round';
+      lipG.beginPath(); water(lipG, t);
+      lipG.strokeStyle = toDark ? 'rgba(0,0,0,.16)' : 'rgba(0,0,0,.1)'; lipG.lineWidth = 9; lipG.stroke();
+      lipG.strokeStyle = 'rgba(255,255,255,.75)'; lipG.lineWidth = 3; lipG.stroke();
+      lipG.setTransform(1, 0, 0, 1, 0, 0);
+      lipG.globalCompositeOperation = 'destination-out';
+      lipG.drawImage(maskC, 0, 0);
+      c.drawImage(lipC, 0, 0, w, h);
+      // inner shadow: blur the outside region, keep only what falls inside
+      outG.globalCompositeOperation = 'source-over';
+      outG.clearRect(0, 0, SW, SH);
+      outG.fillStyle = '#000'; outG.fillRect(0, 0, SW, SH);
+      outG.globalCompositeOperation = 'destination-out';
+      outG.drawImage(maskC, 0, 0, SW, SH);
+      shG.globalCompositeOperation = 'source-over';
+      shG.clearRect(0, 0, SW, SH);
+      const off = SW + 64;
+      shG.shadowColor = shade; shG.shadowBlur = 22 * SC; shG.shadowOffsetX = off; shG.shadowOffsetY = 10 * SC;
+      shG.drawImage(outC, -off, 0);
+      shG.shadowColor = 'transparent';
+      shG.globalCompositeOperation = 'destination-in';
+      shG.drawImage(maskC, 0, 0, SW, SH);
+      c.drawImage(shC, 0, 0, w, h);
+    }
+
+    function ring(rx, ry, r, alpha) {
+      // a water ring: highlight on the near side, shade on the far side
+      c.lineWidth = 1.4;
+      c.strokeStyle = `rgba(255,255,255,${(alpha * 0.9).toFixed(3)})`;
+      c.beginPath(); c.arc(rx, ry - 0.8, r, 0, TAU); c.stroke();
+      c.strokeStyle = `rgba(0,0,0,${(alpha * 0.35).toFixed(3)})`;
+      c.beginPath(); c.arc(rx, ry + 0.8, r, 0, TAU); c.stroke();
+    }
+
     function draw(t) {
       c.clearRect(0, 0, w, h);
+      surface(t);
+
       // ripples where the drop lands
-      c.lineWidth = 1.5;
-      for (let k = 0; k < 3; k++) {
-        const age = t - k * 0.07;
-        if (age <= 0 || age > 0.4) continue;
-        c.strokeStyle = `rgba(140,140,140,${(0.55 * (1 - age / 0.4)).toFixed(3)})`;
-        c.beginPath();
-        c.arc(x, y, 14 + age * 520, 0, TAU);
-        c.stroke();
+      for (let k = 0; k < 4; k++) {
+        const age = t - k * 0.06;
+        if (age <= 0 || age > 0.45) continue;
+        ring(x, y, 14 + age * 560 * (1 - k * 0.12), 0.6 * (1 - age / 0.45));
       }
+
       const fade = smooth((1 - t) * 8);
       for (const f of fish) {
         const [hx, hy] = pos(f, t);
