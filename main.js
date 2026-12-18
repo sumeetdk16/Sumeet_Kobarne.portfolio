@@ -343,7 +343,11 @@
     });
 
     // Where a fish is at time t: out from the toggle along a curling spiral.
+    // Kick and glide: each sweep of the tail shoves the koi forward, then it
+    // coasts, so the swim pulses in time with the tail (same phase as drawKoi).
+    const KICK = 0.55;
     const pos = (f, t) => {
+      t += KICK * sin(2 * (t * 38 + f.ph - (N - 1) * 0.62)) / 76;
       const u = max(0, (t - f.t0) / (1 - f.t0));
       const r = (far + 280) * u ** 1.3;
       const th = f.a + f.spin * (r / far) + 0.2 * sin(u * 5 + f.ph) * smooth(u * 4);
@@ -352,7 +356,35 @@
 
     // clip-path keyframes: one wake per fish plus the pool at the toggle, the
     // same command structure every frame so they interpolate.
-    const K = 30, DISC = 40, FRAMES = 60;
+    const K = 72, DISC = 40, FRAMES = 60;
+    // The wake starts at the tail, not the head, and carries the tail's sweep:
+    // each stretch of water is pushed sideways by as much as the tail was
+    // swinging when it passed there, so the wake snakes the way the koi swims.
+    const BODY = 0.77; // spine length as a share of the koi's length (9 segments of 0.085)
+    // distance swum along each path, tabulated once so walk() is a lookup
+    const STEP = 0.0015;
+    for (const f of fish) {
+      const arc = [0];
+      let [px, py] = pos(f, f.t0);
+      for (let q = f.t0 + STEP; q < 1.4; q += STEP) {
+        const [ax, ay] = pos(f, q);
+        arc.push(arc[arc.length - 1] + hypot(ax - px, ay - py)); px = ax; py = ay;
+      }
+      f.arc = arc;
+    }
+    const arcAt = (f, s) => {
+      const u = max(0, (s - f.t0) / STEP), i = min(f.arc.length - 2, Math.floor(u)), k = min(1, u - i);
+      return f.arc[i] + (f.arc[i + 1] - f.arc[i]) * k;
+    };
+    const walk = (f, s, dist, dir) => { // time at which the koi is dist px further along (1) or back (-1)
+      const goal = arcAt(f, s) + dist * dir, a = f.arc;
+      if (goal <= 0) return f.t0;
+      let lo = 0, hi = a.length - 1;
+      if (goal >= a[hi]) return f.t0 + hi * STEP;
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; a[m] < goal ? (lo = m) : (hi = m); }
+      return f.t0 + (lo + (goal - a[lo]) / (a[hi] - a[lo] || 1)) * STEP;
+    };
+    const tailSwing = (f, when) => sin(when * 38 + f.ph - (N - 1) * 0.62) * f.len * 0.045 * 1.72;
     const f1 = (v) => v.toFixed(1);
     // Closed smooth outline through pts (midpoint quadratics); every outline is
     // wound the same way, or overlapping wakes would cancel out under nonzero.
@@ -377,16 +409,23 @@
       let d = '';
       for (const f of fish) {
         const left = [], right = [];
-        const t1 = max(t, f.t0);
+        const t1 = max(f.t0, walk(f, t, f.len * BODY, -1)); // where the tail is now
         for (let k = 0; k < K; k++) {
           const s0 = f.t0 + ((t1 - f.t0) * k) / (K - 1);
           const p = pos(f, s0), q = pos(f, s0 + 0.004);
           let tx = q[0] - p[0], ty = q[1] - p[1];
           const len = hypot(tx, ty) || 1; tx /= len; ty /= len;
-          // older stretches of wake are wider; the newest tapers in behind the tail
-          const half = (2 + (t1 - s0) * far * 0.8 * f.wake) * smooth((K - 1 - k) / 4);
-          left.push([p[0] - ty * half, p[1] + tx * half]);
-          right.unshift([p[0] + ty * half, p[1] - tx * half]);
+          const age = t1 - s0;
+          // the tail passed this spot one body length after the head did
+          const passed = walk(f, s0, f.len * BODY, 1);
+          const swing = tailSwing(f, passed) * (1.3 + 3 * smooth(age * 5));
+          // every sweep throws a pulse of water out sideways: scalloped edges
+          const push = 0.75 + 0.5 * Math.abs(cos(passed * 38 + f.ph - (N - 1) * 0.62));
+          const cx = p[0] - ty * swing, cy = p[1] + tx * swing;
+          // older stretches of wake are wider; the newest tapers in at the tail
+          const half = (2 + age * far * 0.7 * f.wake) * push * smooth((K - 1 - k) / 6);
+          left.push([cx - ty * half, cy + tx * half]);
+          right.unshift([cx + ty * half, cy - tx * half]);
         }
         d += outline(left.concat(right));
       }
