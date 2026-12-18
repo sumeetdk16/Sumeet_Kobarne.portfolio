@@ -1185,6 +1185,9 @@ html:not(.dark) .btn-ghost[data-specular] { --sb-line: #110b0b; --sb-base: #cfc9
 .dock-bar.glass { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.5);
   -webkit-backdrop-filter: url(#glass-filter) blur(3px) saturate(1.4); backdrop-filter: url(#glass-filter) blur(3px) saturate(1.4);
   box-shadow: 0 0 2px 1px color-mix(in oklab, #fff 40%, transparent) inset, 0 0 10px 4px color-mix(in oklab, #fff 20%, transparent) inset, 0 4px 16px rgba(17,17,26,.08), 0 8px 24px rgba(17,17,26,.08), 0 16px 56px rgba(17,17,26,.08); }
+html:not(.dark):not(.intro-on) .dock-bar.glass { background: rgba(255,255,255,.72); border-color: rgba(17,17,26,.12); }
+html:not(.dark):not(.intro-on) .dock-bar.glass .dock button { background: #fff; border-color: rgba(17,17,26,.12); }
+html:not(.dark):not(.intro-on) .dock-sep { background: rgba(17,17,26,.16); }
 .dark .dock-bar.glass { background: rgba(0,0,0,.2); border-color: rgba(255,255,255,.12);
   -webkit-backdrop-filter: url(#glass-filter) blur(3px) saturate(1.4); backdrop-filter: url(#glass-filter) blur(3px) saturate(1.4);
   box-shadow: 0 0 2px 1px color-mix(in oklab, #fff 14%, transparent) inset, 0 0 10px 4px color-mix(in oklab, #fff 8%, transparent) inset, 0 8px 32px rgba(0,0,0,.35); }
